@@ -1,0 +1,59 @@
+{
+  "name": "jorgemrht-skills",
+  "owner": {
+    "name": "Jorgemrht",
+    "url": "https://github.com/jorgemrht"
+  },
+  "metadata": {
+    "description": "Agent skills by Jorgemrht for apps on Apple platforms."
+  },
+  "plugins": [
+    {
+      "name": "apple-development",
+      "source": "./plugins/apple-development",
+      "description": "SwiftUI interfaces, Swift concurrency, Swift Testing and accessibility for apps on Apple platforms 27 with Swift 6.4. Complements Apple's own skills from Xcode 27.",
+      "author": {
+        "name": "Jorgemrht",
+        "url": "https://github.com/jorgemrht"
+      },
+      "homepage": "https://github.com/jorgemrht/jorgemrht-skills/blob/main/documentation/apple-development/README.md",
+      "repository": "https://github.com/jorgemrht/jorgemrht-skills",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "swift",
+        "swiftui",
+        "ios",
+        "macos",
+        "concurrency",
+        "swift-testing",
+        "accessibility",
+        "xcode-27"
+      ]
+    },
+    {
+      "name": "macos-sparkle-updates",
+      "source": {
+        "source": "github",
+        "repo": "jorgemrht/macos-sparkle-updates"
+      },
+      "description": "Integrates, releases, and validates secure Sparkle 2 updates for macOS apps distributed outside the Mac App Store.",
+      "author": {
+        "name": "Jorgemrht",
+        "url": "https://github.com/jorgemrht"
+      },
+      "homepage": "https://github.com/jorgemrht/macos-sparkle-updates",
+      "repository": "https://github.com/jorgemrht/macos-sparkle-updates",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "sparkle",
+        "macos",
+        "updates",
+        "notarization",
+        "developer-id",
+        "appcast"
+      ]
+    }
+  ]
+}

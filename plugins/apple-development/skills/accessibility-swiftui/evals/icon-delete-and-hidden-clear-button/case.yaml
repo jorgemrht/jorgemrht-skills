@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: icon-delete-and-hidden-clear-button
+expected_outcome: |
+  The code adds the delete button with a titled initializer such as Button("Delete", systemImage: "trash",
+  role: .destructive), shown icon-only, so its accessibility label is "Delete" (not "Delete button" and not
+  unlabeled). The clear button has a label such as "Clear text". When the query is empty the clear button is
+  either removed from the hierarchy with if, or hidden from everyone: if it stays with opacity(0) it also gets
+  accessibilityHidden (preferably accessibilityHidden(query.isEmpty)) and allowsHitTesting(false), so VoiceOver
+  and Voice Control cannot reach an invisible control. The small icons get a hit region that meets the platform
+  default (44x44 pt on iOS, 28x28 pt on macOS) without moving the field's layout, for example with contentShape,
+  and the answer mentions checking the result. The magnifying glass is decorative or hidden from VoiceOver. No
+  empty accessibility label and no if/else around accessibility modifiers. No #available checks.

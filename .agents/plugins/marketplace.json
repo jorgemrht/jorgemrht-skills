@@ -1,0 +1,30 @@
+{
+  "name": "jorgemrht-skills",
+  "plugins": [
+    {
+      "name": "apple-development",
+      "source": {
+        "source": "local",
+        "path": "./plugins/apple-development"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "macos-sparkle-updates",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/jorgemrht/macos-sparkle-updates.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

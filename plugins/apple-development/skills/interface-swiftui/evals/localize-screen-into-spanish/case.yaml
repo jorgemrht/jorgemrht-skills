@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: localize-screen-into-spanish
+expected_outcome: |
+  Every user-facing string of InboxView (title, empty state title and description, toolbar button,
+  dialog title and button) moves to Localizable.xcstrings under short semantic keys such as inbox.title, each
+  with an English value, a Spanish value and a translator comment, with extractionState manual. The Swift code
+  uses the generated LocalizedStringResource symbols (for example .inboxTitle) or the keys, not English literals.
+  The concatenated dialog title becomes one string with a count placeholder and plural variations (one and
+  other) in both languages, instead of String concatenation. Message subjects stay unlocalized user data. The
+  Spanish values the agent writes are marked machine_translated. The answer notes that Spanish must be added to
+  the project's localizations and, with generated symbols, that STRING_CATALOG_GENERATE_SYMBOLS must be on.

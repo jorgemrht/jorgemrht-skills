@@ -1,0 +1,7 @@
+interface:
+  display_name: "Testing Swift"
+  short_description: "Swift Testing test design, isolation and UI tests"
+  icon_small: "./assets/icon-small.png"
+  icon_large: "./assets/icon.png"
+  brand_color: "#F05138"
+  default_prompt: "Use $testing-swift to write or review the tests for this code."

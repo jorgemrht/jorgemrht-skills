@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: package-static-property-not-concurrency-safe
+expected_outcome: |
+  Explains that public non-frozen structs never get Sendable inferred (SE-0302), so Palette and Color are not
+  Sendable and the public static let is rejected in the Swift 6 language mode that swift-tools-version 6.x turns on.
+  Recommends declaring Color and Palette Sendable explicitly (or @frozen only if the library deliberately commits to
+  its layout). Advises against .defaultIsolation(MainActor.self) for a library target: it would make Themes.standard
+  main-actor isolated, so every nonisolated caller in client code would fail, and SE-0466 says MainActor default is
+  wrong for libraries. Optionally suggests the ExplicitSendable warning group to audit other public types.

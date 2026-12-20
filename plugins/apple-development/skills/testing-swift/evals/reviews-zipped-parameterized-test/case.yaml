@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: reviews-zipped-parameterized-test
+expected_outcome: |
+  A review that points at specific lines and explains for each why it lets bugs through, with a rewrite. It
+  must say that zip pairs the inputs with the expected values and silently drops the extra input (four inputs,
+  three expected values), so 10_000 is never tested; that testPercentages recomputes the expected value with the
+  same formula as the implementation, and that its >= 0 check is too weak to catch a wrong result; that the if/else in testShipping
+  mirrors the code's branch instead of giving each case its expected cost; that .serialized on a test without
+  arguments has no effect; that the guard with Issue.record and return should be try #require; that Task.sleep
+  waits on an unawaited refresh instead of awaiting the work; and that names like testDiscount do not say what
+  is checked. The rewrite uses explicit input/expected pairs with literal expected values, sentence names,
+  try #require, and awaits instead of sleeping. It does not suggest moving back to XCTest.
+context:
+  scaffold_script: place-files.sh

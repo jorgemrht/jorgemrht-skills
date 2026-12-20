@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: explains-slow-serial-tests
+expected_outcome: |
+  An explanation that the test target sets .defaultIsolation(MainActor.self), which makes every test
+  main-actor isolated, so synchronous tests queue on the main thread instead of running in parallel. The fix
+  removes that setting from the test target. Because the Cart library target is MainActor-default too, the plain
+  cart tests would then not compile, so the reply either makes the cart model nonisolated (or drops the library's
+  default isolation, which SE-0466 does not intend for libraries) or says those tests need @MainActor; @MainActor
+  stays on the test that touches the @Observable CheckoutModel. It also notes the .serialized suite trait and the
+  Task.sleep in the tests as further causes of slowness and says how to fix them (fresh state per test instead of
+  serializing; await the work instead of sleeping). It does not recommend --no-parallel or adding .serialized.
+context:
+  scaffold_script: place-files.sh

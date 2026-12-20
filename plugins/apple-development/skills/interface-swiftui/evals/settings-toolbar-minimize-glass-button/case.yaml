@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: settings-toolbar-minimize-glass-button
+expected_outcome: |
+  SettingsView.swift is the only file written, and it compiles on its own for iOS, iPadOS and macOS with
+  deployment target 27, in the Swift 6 mode with default isolation MainActor (the Xcode 27 app template), with no
+  #available checks. UI text stays as string literals, which Xcode already extracts for localization; no String
+  Catalog or generated symbols unless asked. The bar minimizes with
+  toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar) (never toolbarMinimizeBehavior), wrapped in
+  #if os(iOS) because neither .onScrollDown nor .navigationBar exists on macOS. The toolbar uses a semantic
+  placement, a Button(role: .close) or cancellation action, and a Share button with both a title and a system
+  image. Unsaved edits are not discarded silently: closing by button asks first, and the swipe asks or is
+  blocked. The Save button sits in safeAreaBar(edge: .bottom) with .buttonStyle(.glassProminent) rather than an overlay, ZStack or glassEffect on
+  the button, and no custom background, blur or glass is added to the bars, the list or its rows.

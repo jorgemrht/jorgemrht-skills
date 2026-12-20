@@ -1,0 +1,28 @@
+{
+  "name": "apple-development",
+  "version": "1.0.0",
+  "description": "SwiftUI interfaces, Swift concurrency, Swift Testing and accessibility for apps on Apple platforms 27 with Swift 6.4, complementing Apple's own skills from Xcode 27.",
+  "author": {
+    "name": "Jorgemrht"
+  },
+  "homepage": "https://github.com/jorgemrht/jorgemrht-skills/blob/main/documentation/apple-development/README.md",
+  "repository": "https://github.com/jorgemrht/jorgemrht-skills",
+  "license": "MIT",
+  "logo": "assets/icon.png",
+  "keywords": [
+    "swift",
+    "swiftui",
+    "ios",
+    "macos",
+    "concurrency",
+    "swift-testing",
+    "accessibility",
+    "xcode-27"
+  ],
+  "skills": [
+    "skills/interface-swiftui",
+    "skills/concurrency-swift",
+    "skills/testing-swift",
+    "skills/accessibility-swiftui"
+  ]
+}

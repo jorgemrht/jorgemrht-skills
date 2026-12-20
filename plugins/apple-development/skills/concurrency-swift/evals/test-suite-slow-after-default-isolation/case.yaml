@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: test-suite-slow-after-default-isolation
+expected_outcome: |
+  Explains that .defaultIsolation(MainActor.self) on the test target makes every test and suite @MainActor, and since
+  the main actor runs one thing at a time the parallel Swift Testing run becomes effectively serial (synchronous tests
+  cannot overlap; async ones only interleave at suspension points). May cite the measured 4 x 1 s tests taking about
+  4 s instead of about 1 s. Recommends removing the setting from the test target and adding @MainActor only to the
+  tests or suites that exercise the main-actor view models (or awaiting those calls), and does not recommend
+  .serialized or @unchecked Sendable as fixes.

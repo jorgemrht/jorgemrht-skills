@@ -1,0 +1,7 @@
+interface:
+  display_name: "Concurrency Swift"
+  short_description: "Swift 6.4 isolation, Sendable, actors and tasks"
+  icon_small: "./assets/icon-small.png"
+  icon_large: "./assets/icon.png"
+  brand_color: "#F05138"
+  default_prompt: "Use $concurrency-swift to fix this concurrency error and decide where this code should be isolated."

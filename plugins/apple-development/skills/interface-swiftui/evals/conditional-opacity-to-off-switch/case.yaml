@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: conditional-opacity-to-off-switch
+expected_outcome: |
+  The if/else that wraps the same content twice is replaced by one view with a modifier that
+  takes the state: .opacity(isDisabled ? 0.5 : 1) if only the look should change, or .disabled(isDisabled), which
+  also blocks editing (a behaviour change the reply names). The answer explains that the two branches were two
+  views, so SwiftUI recreated the HStack and its TextField on each flip: the field lost focus and editing, and the
+  swap animated as a removal and an insertion, which caused the flicker. The row's own @State note survives the
+  branch swap (measured); if the typed text really disappears, the parent is recreating the row. No .if
+  extension, no AnyView and no #available check are introduced.

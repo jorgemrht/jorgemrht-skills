@@ -1,0 +1,7 @@
+interface:
+  display_name: "Accessibility SwiftUI"
+  short_description: "Accessibility in every SwiftUI view, audits and tests"
+  icon_small: "./assets/icon-small.png"
+  icon_large: "./assets/icon.png"
+  brand_color: "#F05138"
+  default_prompt: "Use $accessibility-swiftui to review this view for accessibility and fix what it finds."

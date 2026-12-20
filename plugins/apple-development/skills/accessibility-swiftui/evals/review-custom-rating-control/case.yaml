@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: review-custom-rating-control
+expected_outcome: |
+  The review lists findings with P0/P1/P2 severity and evidence (where, rule, the Apple page it rests on, how it was checked).
+  It flags as blockers that the stars are images with onTapGesture (not controls for VoiceOver, Voice Control,
+  Switch Control or Full Keyboard Access, no button trait, no adjustable action) and that the label is empty when
+  the rating is 0. It also flags: the hit region of each star is far below 44x44 pt; the state is shown by colour
+  alone (same filled symbol, orange vs faded gray) and faded gray on white fails contrast, while orange (about 2.3:1)
+  either fails or must reach the minimum in its Increase Contrast variant, as the HIG allows; the fixed 14 pt size
+  ignores Dynamic Type; the value "3" lacks context ("3 of 5 stars"). The fixed version makes the control one
+  accessibility element with a label "Rating", a value such as "3 of 5 stars", accessibilityAdjustableAction (or
+  an accessibilityRepresentation), uses Buttons or a 44x44 pt contentShape per star, distinguishes filled and
+  outlined symbols, uses a text-relative size, and sets conditional semantics with isEnabled: instead of an empty
+  label. It cites the Apple pages its findings rest on.

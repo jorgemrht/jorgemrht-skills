@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: network-client-actor-or-main-actor
+expected_outcome: |
+  Identifies the target's settings first: the Xcode 27 app template sets SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+  and SWIFT_APPROACHABLE_CONCURRENCY = YES, so ArticlesClient and Article are already implicitly @MainActor; that is
+  why the initializer cannot be called from the @concurrent function, and why writing @MainActor changes nothing but
+  forces an await while the decoding keeps running on the main actor. Recommends neither an actor nor @MainActor: the
+  client holds no mutable state and URLSession is Sendable, so it should be a nonisolated final class marked
+  Sendable, and Article a nonisolated struct (Sendable) so its Codable conformance is not main-actor isolated. Says an
+  actor is warranted only if mutable state (for example a token cache refreshed with await) is added.

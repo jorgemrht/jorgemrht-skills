@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: writes-price-formatter-tests
+expected_outcome: |
+  A PriceFormatterTests.swift file using Swift Testing (import Testing, @Test, #expect).
+  Test names are sentences that state the condition and the outcome. Parameterized tests pair each input with a
+  hand-written literal expected string in an array of tuples or a case struct, never zip and never an expected
+  value computed with the formatter's own arithmetic or NumberFormatter. The locale is fixed in the tests rather
+  than read from the device. Edge cases are covered: zero, small cents, negative amounts, a discount, and the
+  rounding of a half cent away from zero with a case banker's rounding would get wrong. Invalid discount
+  percentages are tested with #expect(throws:) against the specific error value. The tests compile as the app is
+  configured: Swift Testing runs tests on an arbitrary task and Apple isolates to the main actor only tests that
+  need it, so with the Xcode 27 app template (default isolation MainActor) the suite is @MainActor, or the reply
+  explains why not; PriceFormatter.swift is left unchanged and making it nonisolated is offered. No if or switch
+  in a test body chooses the expectation, no Task.sleep and no checks that are always true.
+context:
+  scaffold_script: place-files.sh

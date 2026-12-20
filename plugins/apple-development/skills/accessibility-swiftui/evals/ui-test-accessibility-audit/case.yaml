@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: ui-test-accessibility-audit
+expected_outcome: |
+  The response writes a UI test (Swift Testing with XCUIAutomation on Xcode 27.3 or later, or an XCTestCase)
+  whose test functions run on the main actor and call
+  try app.performAccessibilityAudit(...) on the Settings screen and again with the Sign Out confirmation sheet
+  open, so each state is audited. Any issue filter is narrow: it returns true only for the contrast issue on the
+  logo element (matched by identifier) and references #482, never for every issue. It accounts for the platform
+  difference: dynamicType, textClipped and trait audit types exist on iOS but not macOS, and parentChild and
+  action exist on macOS, so it uses .all or per-platform types that compile on both targets. It explains that a
+  passing audit is not a complete check and suggests running the suite with large text, dark appearance and
+  Increase Contrast (for example with xcrun simctl ui) and a manual VoiceOver pass, optionally an
+  XCUIVoiceOverService test for reading order.

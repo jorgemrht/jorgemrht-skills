@@ -1,0 +1,7 @@
+interface:
+  display_name: "Interface SwiftUI"
+  short_description: "SwiftUI 27 views, Liquid Glass, toolbars and layout"
+  icon_small: "./assets/icon-small.png"
+  icon_large: "./assets/icon.png"
+  brand_color: "#F05138"
+  default_prompt: "Use $interface-swiftui to build or review this SwiftUI screen for Apple platforms 27."

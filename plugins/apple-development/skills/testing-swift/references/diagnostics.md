@@ -95,13 +95,15 @@ The conformances live in overlays that load only when the test file imports the 
 Testing: `Attachment.record(uiImage, …)` fails to compile with "requires that 'UIImage' conform to
 'AttachableAsImage'" until the file also imports UIKit.
 
-An image of a view made with `ImageRenderer` is not proof of what a screen shows. It draws only what SwiftUI
-draws itself: text, images, shapes and views built from them. Views composited by Core Animation or backed by
-UIKit or AppKit (text fields, lists, web views, media players, more complex controls) come out as a placeholder,
-so an attachment misleads and a golden image can match while the real screen is wrong. Render only small
-SwiftUI-drawn pieces this way (a badge, a chart, a card of text and shapes), look at a new golden image once
-before you trust it, and attach a UI-test screenshot for a whole screen ([ui-tests.md](ui-tests.md)). Source:
-Apple, [ImageRenderer](https://developer.apple.com/documentation/swiftui/imagerenderer).
+An image of a view made with `ImageRenderer` is not proof of what a screen shows. It draws only what SwiftUI draws
+itself: text, images, shapes and views built from them. Views composited by Core Animation or backed by UIKit or
+AppKit (text fields, lists, web views, media players, more complex controls) come out as a placeholder: on iOS 27.3
+also the switch of a `Toggle`, `Slider`, `Stepper`, `DatePicker`, a segmented `Picker` and `ProgressView`, while
+`Button` and a button-style `Toggle` do render. An attachment can then mislead, and a golden image match, while the real
+screen is wrong. Render only small SwiftUI-drawn pieces this way (a badge, a chart, a card of text and shapes), look
+at a new golden image once before you trust it, and attach a UI-test screenshot for a whole screen
+([ui-tests.md](ui-tests.md)). Source: Apple,
+[ImageRenderer](https://developer.apple.com/documentation/swiftui/imagerenderer).
 
 ## Exit tests (macOS and Mac Catalyst)
 

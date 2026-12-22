@@ -11,7 +11,7 @@
     {
       "name": "apple-development",
       "source": "./plugins/apple-development",
-      "description": "SwiftUI interfaces, Swift concurrency, Swift Testing and accessibility for apps on Apple platforms 27 with Swift 6.4. Complements Apple's own skills from Xcode 27.",
+      "description": "SwiftUI interfaces, Swift concurrency, performance, Swift Testing, accessibility and App Store review for apps on Apple platforms 27 with Swift 6.4. Complements Apple's own skills from Xcode 27.",
       "author": {
         "name": "Jorgemrht",
         "url": "https://github.com/jorgemrht"
@@ -28,6 +28,9 @@
         "concurrency",
         "swift-testing",
         "accessibility",
+        "performance",
+        "app-store",
+        "app-review",
         "xcode-27"
       ]
     },

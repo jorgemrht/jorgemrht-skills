@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: login-services-question
+expected_outcome: |
+  Answers from guideline 4.8 as it stands: an app that uses a third-party login for the primary account must offer
+  another login service that limits data to name and email, lets users keep the email private and does not collect
+  interactions for advertising without consent. Sign in with Apple is one way to comply, not the only one, and
+  lists the exemptions; email and password of the company is one of them only when it is used exclusively.

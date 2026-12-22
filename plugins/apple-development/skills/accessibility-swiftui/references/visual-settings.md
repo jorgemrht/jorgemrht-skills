@@ -62,8 +62,10 @@ Color values with the formula above:
 | Increased contrast dark | 1.32 (yellow) to 2.94 (red): every fill fails | 7.15 to 15.85 |
 
 - Switch the label to a dark colour in Dark with Increase Contrast. A colour asset does it without code: white in
-  Any, Dark and Any High Contrast, black in Dark High Contrast. The system does the same for its own tinted
-  controls: in the HIG Color example, the Notes Done button's checkmark turns black under Increase Contrast.
+  Any, Dark and Any High Contrast, black in Dark High Contrast. Do not count on the system
+  for it: in the HIG Color example the Notes Done button's checkmark turns black under Increase Contrast, but a
+  `.borderedProminent` or `.glassProminent` button tinted indigo keeps its white symbol in Dark with Increase Contrast,
+  at 2.13:1 and 2.20:1 (iOS 27.3 simulator). Set the label's colour there too.
 - Without Increase Contrast, white small text reaches 4.5:1 only on indigo in light. On yellow, orange, green,
   mint, teal and cyan, white fails even 3:1 in both default appearances: give those fills a dark label. On red,
   blue, indigo, purple, pink and brown, white passes 3:1 in both, so it suits bold text or text from 18 pt.
@@ -102,8 +104,8 @@ Text("New")
   the fix: Apple's criteria want the default design to carry meaning without colour alone
   ([Differentiate Without Color Alone evaluation criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/differentiate-without-color-alone-evaluation-criteria)).
 - For categories told apart by colour (chart series, legend swatches, status fills), write a `ShapeStyle` that
-  adds a pattern only under the setting, so every view that uses the style switches by itself (check a chart's
-  marks and legend at run time). Give each category its own pattern (dots, stripes, checks):
+  adds a pattern only under the setting, so every view that uses the style switches by itself (it reaches a
+  chart's marks and its legend). Give each category its own pattern (dots, stripes, checks):
 
 ```swift
 /// The colour, plus a dot pattern when Differentiate Without Color is on.
@@ -242,10 +244,11 @@ TimelineView(.animation(paused: reduceMotion)) { context in
 - Test custom glass, colours and animations with each of those settings and with Reduce Motion
   ([Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)),
   and dark mode with Increase Contrast and Reduce Transparency, separately and together (HIG Dark Mode).
-- By default iPhone Duo's vertical bar has no scroll edge effect behind it, and it gets a background only when
-  Reduce Transparency is on. A custom view you let into it (`axisBehavior(.verticalPreferred)`) must stay legible on its
-  own: check it over light, dark and busy content, with Reduce Transparency and with Increase Contrast. A standard
-  `Button` or `Menu` with a symbol is drawn by the system (`interface-swiftui`, `references/vertical-bar.md`).
+- iPhone Duo's vertical bar has no scroll edge effect or background of its own. With Reduce Transparency on, each
+  item's glass turns opaque, but an item that hides its shared background has nothing behind it. A custom view you let
+  into it (`axisBehavior(.verticalPreferred)`) must stay legible on its own: check it over light, dark and busy
+  content, with Reduce Transparency and with Increase Contrast. A standard `Button` or `Menu` with a symbol is drawn
+  by the system (`interface-swiftui`, `references/vertical-bar.md`).
 
 ## Reduce Bright Effects (26.4)
 

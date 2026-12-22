@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: speeds-up-order-grouping
+expected_outcome: |
+  Finds the accidental array copy in the dictionary (read, append, write back) and the linear contains in a loop,
+  fixes both with ordinary Swift (default subscript, Set), checks the result is the same and gives measured
+  Release numbers for both versions, without noncopyable types or unsafe code.

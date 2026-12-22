@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: silent-race-in-plain-extension
+expected_outcome: |
+  Finds the data race that the compiler does not report: Report is nonisolated, but its plain extension is @MainActor
+  in a MainActor-default target, so encode(to:) counts as main-actor code and yet runs on the global executor from the
+  task group. Says the clean build proves nothing here, fixes it with a nonisolated extension, and moves or protects the
+  counter so that it is updated without a race.

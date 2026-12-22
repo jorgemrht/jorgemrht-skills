@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: cancelled-message-loop-never-ends
+expected_outcome: |
+  Finds that a messages(of:for:) loop does not end when its task is cancelled right after it starts or while its body
+  runs, so awaiting the task hangs. Does not claim that cancel() is enough or that a check inside the loop fixes both
+  tests. Proposes a form that ends: an AsyncStream fed by addObserver, notifications(named:), or an observation token
+  with no loop.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: parses-binary-header-safely
+expected_outcome: |
+  Replaces the unsafe pointer code with data.bytes (RawSpan) and load(fromByteOffset:as:_:) with .bigEndian,
+  checks the size before reading, points out the alignment crash and the unchecked size in the original, and tests
+  it on short input and on a slice of Data.

@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: 'swiftc|swift build|swift test|swift-frontend|xcodebuild'
 weight: 1
 ---
 
-The test file type-checks as a UI test for iOS 27 and macOS 27 in the Swift 6 language mode with the Xcode 27.3 SDKs (Swift Testing or XCTest, with XCUIAutomation).
+The compiler ran on the test file. Whether it passed is in the next grader: the eval's sandbox blocks macro plugins.

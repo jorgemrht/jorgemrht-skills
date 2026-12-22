@@ -55,11 +55,14 @@ Write `nonisolated` where you mean it, on the protocol as well as the type.
   in a synchronous nonisolated context");
 - a witness placed there for a conformance declared on the type fails with `ConformanceIsolation`, even when the
   protocol is `nonisolated`;
-- a conformance declared there to a protocol that refines `Sendable` (`Transferable`) fails the same way.
+- a conformance declared there to a protocol that refines `Sendable` (`Transferable`) fails the same way;
+- **a conformance declared there to `Encodable`, `Comparable` or `CustomStringConvertible` with hand-written witnesses is a
+  data race that nobody reports** (Swift 6.4.4, Debug and Release, Xcode's template settings): it compiles with no
+  diagnostic, and those `@MainActor` witnesses then run off the main actor and can touch its state unchecked.
 
-Write `nonisolated extension T` for every extension whose members or conformances must work off the main actor.
-(Synthesized `Codable` encoding and `Shape.path(in:)` in a plain extension happened to compile on Swift 6.4.4; do not
-rely on it.)
+Write `nonisolated extension T` for every extension whose members or conformances must work off the main actor: it turns
+that race into a compile error. Look for plain extensions of `nonisolated` types when you review such a target. (Synthesized
+`Codable` encoding and `Shape.path(in:)` in a plain extension happened to compile and work on Swift 6.4.4; do not rely on it.)
 
 ```swift
 nonisolated struct Tokenizer { var input: String }

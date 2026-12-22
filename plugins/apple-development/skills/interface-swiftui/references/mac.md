@@ -6,7 +6,7 @@ are in `menus-and-commands.md`; which platform has which API is in `platforms.md
 
 - [Scenes and windows](#scenes-and-windows): palettes, opening and closing, Settings
 - [Size, chrome and colour](#size-chrome-and-colour): minimum size, toolbar style, inactive windows, accent colour
-- [Menu bar extras](#menu-bar-extras) · [SwiftUI in an AppKit app](#swiftui-in-an-appkit-app)
+- [Touch on a Mac](#touch-on-a-mac) · [Menu bar extras](#menu-bar-extras) · [SwiftUI in an AppKit app](#swiftui-in-an-appkit-app)
 
 ## Scenes and windows
 - **A palette or inspector window that follows the front window is a `UtilityWindow`** (macOS only). It receives
@@ -20,6 +20,9 @@ are in `menus-and-commands.md`; which platform has which API is in `platforms.md
   `.defaultLaunchBehavior(.suppressed)`, so the app does not open with it. A first-run window takes
   `.defaultLaunchBehavior(.presented)` ([defaultLaunchBehavior(_:)](https://developer.apple.com/documentation/swiftui/scene/defaultlaunchbehavior(_:))).
   macOS and visionOS only.
+- **Give the main `WindowGroup` an `id`** (measured on macOS 27.2). Without one, macOS saves the window's frame under the type name of its root
+  view. A `private` view or modifier in that type has a different name at each launch, so the window forgets its size and
+  position.
 - **Open and close windows through the environment** (macOS, iPadOS and visionOS). `openWindow(id:)` orders a
   `Window` to the front and opens a new window of a `WindowGroup`; `openWindow(id:value:)` brings forward the window
   that already shows that value and opens one only for a new value
@@ -74,6 +77,10 @@ struct EditorApp: App {
     }
 }
 ```
+
+- **Asking for Full Disk Access**: macOS 27.3 no longer opens the `x-apple.systempreferences:` link that ends in
+  `Privacy_AllFiles`. Say where the setting is in words, and work with the folders granted: people can now give access to
+  some folders or apps only ([macOS 27.3 release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes)).
 
 ## Size, chrome and colour
 - **A Mac window is as small as its content allows.** `WindowGroup`, `Window` and `DocumentGroup` windows take the
@@ -140,6 +147,19 @@ Window("Player", id: "player") {
 .windowBackgroundDragBehavior(.enabled)                              // draggable with no title bar
 #endif
 ```
+
+## Touch on a Mac
+A Mac with a touch display, or an iPad through Sidecar, sends direct touches, and touch comes second to the pointer
+([HIG Gestures, macOS](https://developer.apple.com/design/human-interface-guidelines/gestures#macOS)):
+- **Enlarge the area that takes the tap, not the control.** Size and density stay as they are for the pointer. The
+  system's controls already do it.
+- **Nothing essential appears only on hover.** Touch never hovers: put the action in the context menu too, which a touch
+  and hold opens, or reveal it when someone taps its place, keeping the current selection
+  ([HIG Pointing devices](https://developer.apple.com/design/human-interface-guidelines/pointing-devices#macOS)). Do not
+  keep hidden controls always visible for touch.
+- **Every action also works with keyboard and pointer**; touch is never the only way.
+
+The recognizers are in Apple's `macos-touch-gestures`.
 
 ## Menu bar extras
 - **In an app with windows, bind the extra to a setting**: `MenuBarExtra(_:systemImage:isInserted:content:)` with an

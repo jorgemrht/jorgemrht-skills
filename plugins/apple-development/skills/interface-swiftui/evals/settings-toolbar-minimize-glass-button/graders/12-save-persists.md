@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: { source: file, path: SettingsView.swift }
 weight: 1
 ---
 
-Save changes writes the edits to a destination the caller must supply (a binding, or a callback with no do-nothing default), so they survive closing the screen.
+Save changes writes the edits somewhere that survives closing the screen: a binding or a callback that the caller must supply (no do-nothing default), or persistent storage such as UserDefaults.

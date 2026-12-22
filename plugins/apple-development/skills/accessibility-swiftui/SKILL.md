@@ -4,7 +4,7 @@ description: "Accessibility for SwiftUI on Apple platforms 27: VoiceOver labels,
 compatibility: Requires Xcode 27 or later, Swift 6.4 or later and the version 27 SDKs or later; covers iOS, iPadOS, macOS, watchOS, tvOS, visionOS and Mac Catalyst.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Jorgemrht
 ---
 
@@ -38,8 +38,9 @@ SDK disagree, follow Apple and say so.
   no `isEnabled:`: pass the condition in the argument, `.accessibilityAddTraits(isSelected ? .isSelected : [])`.
 - **Never set an empty label or title.** Hide a control's title with `.labelsHidden()`, which keeps it as the
   label: `Toggle("Wi-Fi", isOn: $isOn).labelsHidden()`, never `Toggle("", …)`, `Picker("", …)` or `TextField("", …)`.
-- **Hidden means hidden for everyone.** A control hidden with `opacity(0)` or off screen stays reachable: remove
-  it with `if`, or pair `.accessibilityHidden(isHidden)` with `.allowsHitTesting(!isHidden)`.
+- **Hidden means hidden for everyone.** A control moved off screen, clipped to nothing, scaled to zero or drawn in a
+  clear colour stays reachable: remove it with `if`, or pair `.accessibilityHidden(isHidden)` with
+  `.allowsHitTesting(!isHidden)`.
 - **Describe meaningful images and indicators (an unread dot, a status light); hide decorative ones** with
   `Image(decorative:)` or `.accessibilityHidden(true)`.
 - **Group and structure.** Combine a row with `.accessibilityElement(children: .combine)`; give a custom control
@@ -97,7 +98,8 @@ HStack {                                               // iOS: a row of a plant 
 
 - **Colour in four appearances.** Prefer system colours; give each custom colour light, dark and an Increase
   Contrast variant of each. Text contrast 4.5:1 up to 17 pt, 3:1 from 18 pt or bold (strive for 7:1 with custom
-  colours and small text). Never convey state by colour alone. White text on a custom accent fill fails in
+  colours and small text). Icons and borders people need: 3:1, a WCAG figure (1.4.11); the HIG gives none, so do not
+  cite it for that. Never convey state by colour alone. White text on a custom accent fill fails in
   Dark with Increase Contrast on every system accent: switch the label to dark there ([visual-settings.md](references/visual-settings.md)).
 - **Respect the display settings:**
 
@@ -136,8 +138,10 @@ Fix: one Button per star with .frame(minWidth: 44, minHeight: 44) and .contentSh
 Checked by: reading the code (not run)
 ```
 
-Say how each finding was checked (code, Accessibility Inspector, UI test audit, VoiceOver on a device) and what
-you could not check: a clean automatic audit is not a clean app; Apple says to test with assistive technologies.
+Give every finding all six lines, and in `Now:` name everyone it affects, Voice Control and Switch Control users
+included, not only VoiceOver. Say how each was checked (code, Accessibility Inspector, UI test audit, VoiceOver on a
+device) and what you could not check: a clean automatic audit is not a clean app; Apple says to test with assistive
+technologies.
 
 ## Run-time checks and tests
 
@@ -146,6 +150,8 @@ you could not check: a clean automatic audit is not a clean app; Apple says to t
   no throwaway app and change no simulator or system settings (many minutes, rarely a code change).
 - A requested UI test or audit: type-check it for every platform it ships on and run it in the user's project
   when there is one; without one, build no stand-in app ([testing.md](references/testing.md), per platform).
+  An audit sees only what is on screen: for a list, write the scroll-and-audit loop of `testing.md` into the test,
+  not as advice.
 
 1. Previews: set `\.dynamicTypeSize`, `\.colorScheme`, `\.legibilityWeight` and
    `\.accessibilityPrefersCrossFadeTransitions` in the environment; `#Preview(traits: .assistiveAccess)`.
@@ -188,7 +194,7 @@ The first-draft rules cover a typical view; open a reference only when the task 
 - [references/dynamic-type.md](references/dynamic-type.md): Use for text styles, `@ScaledMetric`, adaptive layouts, line limits, shrinking text and the Large Content Viewer. Covers that `.system(size:)` does not scale and a `Font.custom` name other than the PostScript name falls back silently.
 - [references/input.md](references/input.md): Use for hit regions, `contentShape`, Voice Control, Switch Control, Full Keyboard Access, and keyboard focus and keys on custom views. Covers that a clear button's hit area steals taps from the text and a control shown only on hover needs a named action.
 - [references/assistive-access.md](references/assistive-access.md): Use for the `AssistiveAccess` scene, its Info.plist keys, design and small adjustments. Covers a simplified UI behind `accessibilityAssistiveAccessEnabled` instead of the scene and the scene missing the `WindowGroup`'s environment.
-- [references/testing.md](references/testing.md): Use for Accessibility Inspector, `simctl ui`, audits in UI tests, `XCUIVoiceOverService` and manual passes. Covers Swift Testing UI tests from Xcode 27.3, tools blind to the iPhone Duo simulator and `swipeUp()` flinging past rows of a long list.
+- [references/testing.md](references/testing.md): Use for Accessibility Inspector, `simctl ui`, audits in UI tests, `XCUIVoiceOverService` and manual passes. Covers Swift Testing UI tests from Xcode 27.3, what works on the iPhone Duo simulator (UI tests and audits, not VoiceOver or the Inspector) and `swipeUp()` flinging past rows of a long list.
 - [references/audit-checklist.md](references/audit-checklist.md): Use for a review or an Accessibility Nutrition Labels claim: the checklist by area, severity and what each label needs per device. Covers advice that Apple's pages and the SDKs contradict, such as `.focusable()` on a button-like view.
 
 See also `interface-swiftui` (general SwiftUI), `concurrency-swift` (concurrency), `testing-swift` (test design)

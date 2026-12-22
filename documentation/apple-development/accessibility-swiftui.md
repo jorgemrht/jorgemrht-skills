@@ -85,7 +85,8 @@ such as UI tests, and offers them in the answer instead.
 
 **Does it run VoiceOver for me?**
 No. It tells you which checks to run, with the setting and what to look for. Apple says VoiceOver, Voice Control,
-Switch Control and Assistive Access are not available in Simulator, so those passes happen on a device.
+Switch Control and Assistive Access are not available in Simulator, so those passes happen on a device. A UI test can
+drive VoiceOver with `XCUIVoiceOverService`, which does run in the iOS 27.3 simulator.
 
 **Why P0, P1 and P2?**
 P0 means someone using an assistive technology or a setting cannot finish a task or loses content; P1 means the

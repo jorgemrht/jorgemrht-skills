@@ -1,0 +1,7 @@
+interface:
+  display_name: "Performance Swift"
+  short_description: "Copies, allocations, ownership and spans in Swift 6.4"
+  icon_small: "./assets/icon-small.png"
+  icon_large: "./assets/icon.png"
+  brand_color: "#F05138"
+  default_prompt: "Use $performance-swift to find and fix what makes this Swift code slow."

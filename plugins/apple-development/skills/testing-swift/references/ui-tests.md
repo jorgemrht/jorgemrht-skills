@@ -55,6 +55,7 @@ struct CheckoutFlowTests {
     }
 
     @Test func `Paying with an empty cart shows the empty-cart message`() throws {
+        defer { app.terminate() }   // or the next test's app dies as it starts
         let pay = app.buttons["checkout.pay"]
         try #require(pay.waitForExistence(timeout: 5))
         pay.tap()
@@ -67,10 +68,23 @@ struct CheckoutFlowTests {
 
 `import UIKit` is what makes `UIImage` attachable ([diagnostics.md](diagnostics.md)); on macOS import AppKit.
 
+- **End every Swift Testing UI test in the target with `defer { app.terminate() }`.** On the Xcode 27.3 simulators, when a
+  test leaves the app running, the next one fails because its app dies as it starts: the second test of a suite failed in
+  every run, launched in `init()` or in the test, and never with the app closed. One suite that leaves it running can also
+  fail a later suite that closes it. `terminate()` before `launch()` does not help; `XCTestCase` is not affected.
+  In a suite written as a `final class`, one `isolated deinit { app.terminate() }` does it for every test.
 - Decide inside the test whether the device can run it, and call `try Test.cancel("reason")` when it cannot (the
   hinge example below). A trait condition runs outside the main actor, so `.enabled(if: XCUIDevice.shared.hinge !=
   nil)` warns "main actor-isolated class property 'shared' can not be referenced from a Sendable closure"; the
   same holds for any XCUIAutomation call in a trait.
+
+**A Mac that runs UI tests with nobody at it** needs `automationmodetool enable-automationmode-without-authentication` once.
+Since macOS 27.3 it no longer reads the administrator's password from standard input: a CI script that pipes it fails. Run
+it by hand in an administrator's session; the setting survives restarts
+([macOS 27.3 release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes)).
+
+**The app crashing during a UI test** is a failure by default. The test plan can set it to off, warning or fatal failure
+(Xcode 27): check that setting when a run is green and the app crashed.
 
 ## Finding elements
 
@@ -102,6 +116,10 @@ app.buttons["order.row.1042"].tap()
   instead for an element whose value matches, `app.switches.matching(NSPredicate(format: "identifier == %@ AND
   value == %@", id, expected)).firstMatch.waitForExistence(timeout: 5)`, and read a value with a cast
   (`element.value as? String`).
+- A switch's `value` is the string `"1"` or `"0"`. On iOS, `tap()` on a full-width SwiftUI `Toggle` hits the middle of the
+  row and changes nothing: tap the switch inside it, `app.switches["id"].switches.firstMatch.tap()`.
+- `exists` stays `true` for an element hidden with `accessibilityHidden(true)`, so a query cannot prove that VoiceOver
+  skips it: check that with `XCUIVoiceOverService` (`accessibility-swiftui`).
 - Never `sleep` or `Task.sleep`. A fixed delay is too long on a fast machine and too short on CI.
 
 Sources: Apple,
@@ -120,7 +138,8 @@ and
   launches the app with that URL and returns once the app takes events, as `launch()` does. A test that taps
   through three screens first fails when any of them changes. Use `XCUIDevice.shared.system.open(url)` only when
   the routing itself is under test, since it opens the URL in whichever app the system picks; then `try
-  #require(app.wait(for: .runningForeground, timeout: 5))` before querying.
+  #require(app.wait(for: .runningForeground, timeout: 5))` before querying. `app.open(url)` applies `launchArguments`
+  and `launchEnvironment`, as `launch()` does; `system.open(url)` does not pass them.
 
 ```swift
 @MainActor
@@ -128,6 +147,7 @@ struct CartLinkTests {
     let app = XCUIApplication()   // no launch() in init: open(_:) launches the app
 
     @Test func `A shared cart link opens the cart`() throws {
+        defer { app.terminate() }
         app.open(try #require(URL(string: "shop://cart/42")))
         #expect(app.staticTexts["cart.title"].waitForExistence(timeout: 5))
     }
@@ -159,12 +179,17 @@ check: XCUIAutomation ships with Xcode, not with the OS. The layout itself is `i
 (`references/foldables.md`) and Apple's `app-resizability`.
 
 - Set `hinge.angle`, in radians, then wait for the layout you expect: setting it can move the app to the other
-  display, and the angle alone does not tell which layout the app shows.
+  display, and the angle alone does not tell which layout the app shows. In the simulator `.pi` is flat, `2 * .pi / 3`
+  partly open and `0` closed.
+- Set the angle in one step. Raised little by little from closed, the app stays on the outer display until about 170°.
+- Check the window's size, not the orientation you set: `XCUIDevice.shared.orientation = .portrait` gives the inner
+  display its landscape window (951 × 669).
 - `hinge` is `nil` on a device without one, so cancel the test there instead of failing it.
 - On a physical device, opening a closed hinge from a test is not supported and fails the test.
 
 ```swift
 @Test func `Laying the hinge flat shows the library sidebar`() throws {
+    defer { app.terminate() }
     guard let hinge = XCUIDevice.shared.hinge else {
         try Test.cancel("Needs a device with a hinge, such as iPhone Duo")
     }
@@ -235,6 +260,7 @@ only; the tvOS and watchOS SDKs do not have them.
 
 ```swift
 @Test func `VoiceOver reads the pay button`() throws {
+    defer { app.terminate() }
     let voiceOver = XCUIDevice.shared.voiceOverService
     try voiceOver.enable()
     defer { try? voiceOver.disable() }

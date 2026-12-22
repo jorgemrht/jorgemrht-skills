@@ -116,7 +116,7 @@ func save() {                                     // main actor
 | Need | Use | Why |
 |---|---|---|
 | Several results the caller waits for | `async let`, or `withTaskGroup` / `withThrowingTaskGroup` | Child tasks inherit priority and cancellation and cannot outlive the scope. `addTask` children never inherit the caller's actor: they run in parallel when what they call is `nonisolated` or `@concurrent` (a main-actor callee stays on the main actor), so return each result and apply it in the parent. Call `cancelAll()` before returning early (below). |
-| Hundreds or thousands of items | A task group that keeps a fixed number of children running: add the first N, then one more each time `group.next()` returns | Adding them all at once allocates every child up front. `next()` returns results in the order children finish, not the order added: return each with its key or index. |
+| Hundreds or thousands of items | A task group that keeps a fixed number of children running: add the first N, then one more each time `group.next()` returns | Adding them all at once allocates every child up front. `next()` returns results in the order children finish, not the order added: return each with its key or index, built after the `await` ([one write per path](#one-write-per-path-in-release-builds)). |
 | Many children whose results you do not collect | `withDiscardingTaskGroup` | Frees each child as it ends. |
 | Start async work from synchronous code (a button action, a delegate callback) | `Task { }` | Inherits the actor and task-locals; keep the handle if it may need cancelling. |
 | Same, off the caller's actor | `Task { @concurrent in … }` | See "Starting off the actor from synchronous code". |
@@ -188,6 +188,47 @@ do {
   `async let`s. Unstructured and detached tasks are not children; cancel them through their handle. Awaiting one does
   not make it a child: cancelling the task that awaits `task.value` leaves `task` running.
 - Treat cancellation as an outcome, not a failure to report to the user.
+
+### One write per path in Release builds
+
+Swift 6.3 and 6.4 (6.4.4 included) miscompile some async code with optimization on: when one path writes part of the result
+twice and another only once, the write of the second path can be removed
+([swift issue 92698](https://github.com/swiftlang/swift/issues/92698)). The value comes back as zeros, or the program
+crashes later. Debug builds, and so most tests, are correct. Seen in the closures of `Task`, `addTask` and in generic
+functions:
+
+```swift
+group.addTask {                          // wrong in Release: every index can arrive as 0
+    do { return (index, try await fetch(source)) } catch { return (index, nil) }
+}
+Task {                                   // crashes in Release when the list is not empty
+    var records = await load()
+    if records.isEmpty { records = [.placeholder] }
+    return records
+}
+```
+
+Finish everything that can fail or change first, in a `let`, and build the result in one `return`:
+
+```swift
+group.addTask {
+    let records: [Record]?
+    do { records = try await fetch(source) } catch { records = nil }
+    return (index, records)
+}
+Task {
+    let records = await load()
+    return records.isEmpty ? [.placeholder] : records
+}
+```
+
+- Do not judge a piece of code by one run: a `print` or a different type can hide the bug. Change the shape.
+- When reviewing, look for it in every `addTask`, `Task` and generic `async` function: a `return` in `do` and another in
+  `catch`, or a returned `var` that an `if` or a `catch` changes.
+- Treat a missing slot as an error where the results are collected, not as an empty one.
+- Test it optimized: `swift test -c release`, or `xcodebuild test -configuration Release ENABLE_TESTABILITY=YES`.
+- The fix is in the compiler's main branch, for a release after 6.4.4: check the issue before keeping this rule on a newer
+  toolchain.
 
 ### Returning early from a group or an `async let`
 

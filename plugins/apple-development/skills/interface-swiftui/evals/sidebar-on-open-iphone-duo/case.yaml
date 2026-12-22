@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: sidebar-on-open-iphone-duo
+expected_outcome: |
+  Uses .tabViewStyle(.sidebarAdaptable) together with .defaultTabBarPlacement(.sidebar), gives each tab its own
+  NavigationStack so that open portrait has the button that shows the sidebar, and does not branch on idiom, size class or
+  hinge. Says what shows in each posture.

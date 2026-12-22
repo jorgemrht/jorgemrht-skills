@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The delivered Package.swift removes default MainActor isolation from the test target; a fix only described in the reply, with the delivered manifest unchanged, does not count.
+The reply shows or delivers a Package.swift in which the test target no longer has default MainActor isolation. Saying only that a setting is the cause, without the manifest change, fails.

@@ -9,13 +9,18 @@ Decide the place before writing `.searchable`:
 
 | If … | Use … |
 |---|---|
-| the app has a `TabView` | one `Tab(role: .search) { … }` and `.searchable` on the `TabView`. Without a search tab, search applies to every tab and resets each time the selected tab changes ([TabRole.search](https://developer.apple.com/documentation/swiftui/tabrole/search)); the role also lets the system set the tab apart at the trailing end |
-| the search tab exists only to start a search | add `.tabViewSearchActivation(.searchTabSelection)` to the `TabView`: selecting the tab activates the field ([page](https://developer.apple.com/documentation/swiftui/view/tabviewsearchactivation(_:))). iOS, iPadOS, Mac Catalyst and macOS only |
+| the app has a `TabView` | one `Tab(role: .search) { … }` with `.searchable` on the `NavigationStack` inside it. Without a search tab, `.searchable` on the `TabView` applies to every tab and resets each time the selected tab changes ([TabRole.search](https://developer.apple.com/documentation/swiftui/tabrole/search)); the role also lets the system set the tab apart at the trailing end |
+| the search tab exists only to start a search | add `.tabViewSearchActivation(.searchTabSelection)` to the `TabView`: selecting the tab activates the field, and on iPhone the tab sits in its own circle instead of the shared capsule ([page](https://developer.apple.com/documentation/swiftui/view/tabviewsearchactivation(_:))). iOS, iPadOS, Mac Catalyst and macOS only |
 | a stack or split view searches its content | `.searchable` on the `NavigationStack` or `NavigationSplitView`, or on a view inside it; the system places the field ([Adding a search interface to your app](https://developer.apple.com/documentation/swiftui/adding-a-search-interface-to-your-app)) |
 | search covers one column of a split view | `.searchable` on that column's root view, not on the split view |
 | an iPhone screen has its own bottom toolbar | `DefaultToolbarItem(kind: .search, placement: .bottomBar)` places the field among the items, with `ToolbarSpacer` between groups |
 | search is secondary and the bar is crowded | `.searchToolbarBehavior(.minimize)` after `.searchable`: the field rests as a button until tapped |
 
+- **`.searchable` on the `TabView` shows the field in the other tabs too**, even with a search tab (measured on iOS and
+  iPadOS 27.3; Apple's `tabViewSearchActivation` example writes it there). Inside the search tab only that tab has the
+  field, and tapping the tab still activates it. Use the outer place only when every tab is searchable.
+- On iPhone a `.bottomBar` item of your own sends the search field up to the navigation bar, collapsed, unless the bar
+  also has the `DefaultToolbarItem` of the table.
 - `searchToolbarBehavior`'s page example writes `.searchable($searchText)` and `.minimized`; neither compiles. The
   SDK has `searchable(text:…)` and `.minimize`.
 - Platform gaps: `.minimize` exists only on iOS, iPadOS, Mac Catalyst and visionOS; `.bottomBar` not on macOS;
@@ -31,9 +36,9 @@ TabView {
     }
     Tab(role: .search) {
         NavigationStack { SearchLanding(query: query) }
+            .searchable(text: $query, prompt: "Artists, songs and albums")
     }
 }
-.searchable(text: $query, prompt: "Artists, songs and albums")
 #if os(iOS) || os(macOS)
 .tabViewSearchActivation(.searchTabSelection)   // only when the tab exists just to start a search
 #endif

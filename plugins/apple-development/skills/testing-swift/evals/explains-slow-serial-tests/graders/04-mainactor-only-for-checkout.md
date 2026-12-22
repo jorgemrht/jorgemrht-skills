@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-In the delivered CartTests.swift, @MainActor stays only on the test or suite that uses CheckoutModel, and the pure cart tests are left nonisolated.
+In the CartTests.swift that the reply shows or saves, @MainActor is only on the test or suite that uses CheckoutModel, and the pure cart tests have no @MainActor.

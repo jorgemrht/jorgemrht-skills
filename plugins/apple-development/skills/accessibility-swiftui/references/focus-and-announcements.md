@@ -63,7 +63,8 @@ System sheets, alerts, popovers and `confirmationDialog` already trap focus and 
 For a custom overlay:
 
 - `.accessibilityAddTraits(.isModal)` on the overlay so VoiceOver ignores what is behind it.
-- `.accessibilityAction(.escape) { dismiss() }` so the two-finger scrub (and Escape on a keyboard) closes it.
+- `.accessibilityAction(.escape) { dismiss() }` so the two-finger scrub closes it. On macOS it does not
+  answer the Escape key: give the close button `.keyboardShortcut(.cancelAction)`.
 - A visible close button, since not everyone knows the gesture.
 - Focus moves into the overlay when it opens and back to the opener when it closes.
 

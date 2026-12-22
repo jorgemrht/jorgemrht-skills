@@ -110,8 +110,9 @@ func makeOrder(
   in the body with the public `SourceLocation(fileID:filePath:line:column:)` initializer; underscored macros are
   not public API.
 - Default each to its own literal, never `#file`: its value changes with the language mode (`Module/File.swift` in
-  Swift 6 or with `ConciseMagicFile`, the full path in plain Swift 5), so `filePath` can get a file ID, which is not
-  a path, or `fileID` a path, which breaks the initializer's precondition; the compiler warns about neither.
+  Swift 6 or with `ConciseMagicFile`, the full path in plain Swift 5), so `filePath` can get a file ID, and
+  the failure then points at a file that does not exist, or `fileID` a path, which is accepted but is not a file ID;
+  the compiler warns about neither. A `fileID` with no slash stops the process.
 - Never give a helper a `sourceLocation: SourceLocation = SourceLocation(fileID: #fileID, …)` parameter. It
   compiles, but a literal takes the caller's position only when it is the whole default value; nested in a call
   it takes the helper's own, so every failure points at the helper's declaration. Apple's `modernize-tests` says
@@ -199,13 +200,15 @@ Sources: Apple, `NSURLSession.h` in the 27.3 SDKs (`protocolClasses`) and
 - SwiftData: create a new `ModelContainer` per test with `ModelConfiguration(isStoredInMemoryOnly: true,
   cloudKitDatabase: .none)`, so tests running in parallel never share a store. Turn CloudKit off explicitly:
   `cloudKitDatabase` defaults to `.automatic`, which syncs with the CloudKit container in the app's
-  entitlements, and tests hosted by the app run with those entitlements.
+  entitlements, and tests hosted by the app run with those entitlements. In memory too: there `.automatic` throws for a
+  model that CloudKit rejects, such as one with a unique attribute.
 - A fresh in-memory store never runs a schema migration, so a forgotten migration passes every test and fails
   on upgrade. Keep, as a test resource, a store written by the last released build (with its `-wal` and `-shm`
   files; one from several versions back covers the chain too). Each test copies it into its own temporary folder,
   so the bundled file stays untouched and parallel tests never share it, and opens the copy with the app's own
-  container factory, so the schema and migration plan are the ones that ship. Replace the fixture after every shipped schema change: one that does not match what
-  shipped proves nothing.
+  container factory, so the schema and migration plan are the ones that ship. Replace the fixture after every
+  shipped schema change: one that does not match what shipped proves nothing. Without a plan, a new optional property
+  opens; a new mandatory property with no default, or a changed type, makes `ModelContainer` throw `SwiftDataError`.
 
 ```swift
 func openShippedStore(_ fixture: URL) throws -> ModelContainer {   // a test helper

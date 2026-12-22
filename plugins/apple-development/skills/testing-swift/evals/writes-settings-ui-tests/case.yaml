@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: writes-settings-ui-tests
+expected_outcome: |
+  Writes a Swift Testing UI suite that passes as a whole on the Xcode 27.3 simulators: every test closes the app when
+  it ends, since otherwise the next test's app dies as it starts, and the notification switch is turned on by tapping
+  the switch inside the row, since a tap on a full-width Toggle hits its middle and changes nothing. Waits for elements
+  instead of sleeping, and does not claim to have run what it could not run.

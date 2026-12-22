@@ -4,7 +4,7 @@ description: "Swift concurrency in Swift 6.4 and Xcode 27, for apps on every App
 compatibility: Requires Xcode 27 or later, Swift 6.4 or later and the version 27 SDKs or later; covers iOS, iPadOS, macOS, watchOS, tvOS, visionOS, Mac Catalyst and Swift packages.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Jorgemrht
 ---
 
@@ -64,6 +64,10 @@ xcodebuild -showBuildSettings -target <Target> | grep -E 'SWIFT_(VERSION|DEFAULT
 - **`async let` and task-group children run the function they call where that function is isolated**: in a
   `MainActor`-default target an unannotated one runs on the main actor, one child after another, with no diagnostic.
   Make it `nonisolated` or `@concurrent`.
+- **Async code that returns from both `do` and `catch` can lose its result in Release** (compiler bug in Swift 6.3 and 6.4,
+  6.4.4 included): `do { return (id, try await load(id)) } catch { return (id, nil) }` in a child task gives back zeros or
+  crashes, with no diagnostic. Put what can fail into a `let` first, then return once
+  ([tasks-and-cancellation.md](references/tasks-and-cancellation.md), one write per path).
 - **Never block a thread to wait for async work** (a semaphore, `DispatchGroup.wait`, a `sync` hop): outside async
   code it compiles, and on the main actor it deadlocks. Make the caller `async`. No lock held across an `await`.
 
@@ -96,7 +100,8 @@ nonisolated struct WaveformBuilder {
   off the main actor: models encoded in `@concurrent` code, `Shape` structs, parsers, clients; and on protocols such
   code calls through, since a protocol declared there is `@MainActor` too.
 - **`nonisolated` on a type does not reach its extensions**: members and conformances in a plain `extension` of it
-  are `@MainActor`. Write `nonisolated extension T` for each extension that must work off the main actor.
+  are `@MainActor`, and a hand-written `Encodable` or `Comparable` there is a data race with no diagnostic. Write
+  `nonisolated extension T` for each extension that must work off the main actor.
 - **`Sendable` does not change isolation.** A main-actor class is already `Sendable`; adding `: Sendable` to a type that
   default isolation made `@MainActor` leaves its members main-actor isolated, so "main actor-isolated initializer …
   cannot be called from outside of the actor" stays. `nonisolated` is what moves the type off the actor; `Sendable` then
@@ -188,7 +193,7 @@ Read only the one your task touches.
 - [references/bridging.md](references/bridging.md): Use to wrap callbacks and delegates (continuations, `AsyncStream`, `Observations`), observe notifications, or for a crash on an actor assertion. Covers why `onCancel` misses an already-cancelled task, and why a `Task { }` listener misses the first post.
 - [references/testing.md](references/testing.md): Use for any concurrency in tests: test-target isolation, parallel tests, `.serialized`, `confirmation`, `.timeLimit`, test doubles. Covers why `MainActor` default on a test target runs tests one at a time, and why to mark the suite, not the test, `nonisolated`.
 - [references/diagnostics.md](references/diagnostics.md): Use when the user pastes a compiler error (message → group → fix), for warning groups and `@diagnose`, or to check where work runs. Covers `@MainActor` plus `await` "fixing" an initializer error, and a `[weak self]` that leaves `self` held strongly.
-- [references/swift-6-4.md](references/swift-6-4.md): Use before recommending `Continuation`, `withTaskCancellationShield`, async `defer`, `~Sendable`, `weak let` or another proposal newer than Swift 6.2. Covers accepted proposals Swift 6.4 does not ship, and the typed-throws `Task` the SDK lacks.
+- [references/swift-6-4.md](references/swift-6-4.md): Use when a Release build or a task that never ends contradicts correct code (known 6.4 compiler bugs), and before recommending `Continuation`, `withTaskCancellationShield`, async `defer`, `~Sendable`, `weak let` or another proposal newer than Swift 6.2. Covers accepted proposals Swift 6.4 does not ship, and the typed-throws `Task` the SDK lacks.
 
 See also `interface-swiftui` (views, `@Observable`, `.task`), `testing-swift` (designing tests) and Apple's
 `swiftui-specialist`, `modernize-tests` (from XCTest), `app-intents-specialist` (`perform()` isolation),

@@ -2,7 +2,7 @@
 
 ![Apple Development](images/apple-development.jpg)
 
-Four skills for building apps on Apple platforms 27 with Xcode 27 and Swift 6.4. They load by themselves when a task
+Six skills for building and shipping apps on Apple platforms 27 with Xcode 27 and Swift 6.4. They load by themselves when a task
 matches them, and each one adds what Apple's own agent skills leave out, so they work together with Apple's skills:
 export those from Xcode too ([Apple's skills they complement](#apples-skills-they-complement)).
 
@@ -12,10 +12,12 @@ export those from Xcode too ([Apple's skills they complement](#apples-skills-the
 | [Concurrency Swift](concurrency-swift.md) | Swift 6.4 concurrency: settings, isolation, `Sendable`, actors, `Mutex`, tasks, cancellation, bridging, diagnostics | Async code is written or reviewed, a target moves to Swift 6, or a data-race error appears |
 | [Testing Swift](testing-swift.md) | Swift Testing design: expected values, parameterized cases, traits, isolation, async tests, UI tests | A test is written, reviewed or fixed, or tests are slow, serial or flaky |
 | [Accessibility SwiftUI](accessibility-swiftui.md) | VoiceOver, Voice Control, Switch Control, keyboard, hit regions, Dynamic Type, display settings, audits, accessibility tests | A SwiftUI view or control is written or reviewed, even when nobody says accessibility |
+| [Performance Swift](performance-swift.md) | Copies, repeated lookups, allocations, `~Copyable` types, `UniqueArray`, `Ref`, `Span`, `InlineArray`, binary data without unsafe pointers | Swift code is slow or allocates too much, one of those types is chosen, or a lifetime or ownership error appears |
+| [Review App Store](review-appstore.md) | App Review Guidelines, upload checks, privacy manifests, purchases, account deletion, review notes, rejections | An app is prepared for TestFlight or the App Store, or App Review sends a message |
 
 ## Install
 
-All four, for every project:
+All six, for every project:
 
 ```bash
 npx skills add jorgemrht/jorgemrht-skills -g
@@ -45,9 +47,13 @@ The skills split the work by topic and point to each other, so a task usually lo
 - **A data-race error in a view model** loads Concurrency Swift; the tests for that view model load Testing Swift.
 - **Slow tests after setting `MainActor` default isolation** sit between Concurrency Swift and Testing Swift; both
   give the same answer: no default isolation on the test target, and `nonisolated` pure types.
+- **Slow code on the main thread** loads Performance Swift to remove the work, and Concurrency Swift when what is left has to
+  move off the main actor.
+- **Before a submission**, Review App Store finds what would be rejected and sends the interface, accessibility and test
+  fixes to the other skills.
 - **An accessibility UI test** loads Accessibility SwiftUI for what to check and Testing Swift for how to write it.
 
-## What all four do
+## What all six do
 
 - **Start from the target's settings.** Deployment target, language mode, default isolation and upcoming features
   decide what compiles. With no project to read, the skills write for an app target from the Xcode 27 template moved
@@ -78,8 +84,9 @@ below go uncovered.
 | `swiftui-whats-new-27` | What is new in SwiftUI 27: `@State` macro errors, `reorderable()`, swipe actions outside `List`, toolbar overflow | Interface SwiftUI, which corrects its `toolbarMinimizeBehavior` to the SDK's `toolbarMinimizationBehavior(_:for:)` |
 | `modernize-tests` | Moving an XCTest suite to Swift Testing | Testing Swift, which leaves migration to it |
 | `app-resizability` | Windows, scenes and resizing, iPhone Duo | Interface SwiftUI, for the SwiftUI 27.1 foldable APIs |
+| `audit-xcode-security-settings` | Security build settings | Review App Store, which leaves them to it |
 | `app-intents-specialist` | App Intents | Concurrency Swift, for the isolation of `perform()` |
-| `device-interaction`, `xctrace` | Checking an app on a simulator; profiling | All four point to them |
+| `device-interaction`, `xctrace` | Checking an app on a simulator; profiling | All of them point to these when they need them |
 
 ## What you need
 

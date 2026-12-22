@@ -61,11 +61,13 @@ Xcode › Open Developer Tool › Accessibility Inspector
 - **Inspection**: check each element's label, value, traits, hint and frame;
 - **Settings**: toggle display settings and text size while the app runs.
 
-**iPhone Duo.** In Device Hub, VoiceOver, the Inspector and the other accessibility tools cannot read the iPhone Duo
-simulator's screen: a known issue of Xcode 27.2
+**iPhone Duo.** In Device Hub, VoiceOver and the Inspector cannot read the iPhone Duo simulator's screen: a known issue
+of Xcode 27.2
 ([release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes), Device Hub)
-that the 27.3 notes do not list as fixed. Check a fold layout's accessibility on a device, and what does not depend
-on the fold on another iPhone simulator; in the reply, never report a Duo check that the tools could not make.
+that the 27.3 notes do not list as fixed. UI tests can: with Xcode 27.3, queries and `performAccessibilityAudit()` work
+closed, half open and flat. Check contrast by hand on the inner display, where the audit missed a failure that it
+reported on the outer one. For VoiceOver use a device, or another iPhone simulator for what does not depend on the fold;
+in the reply, never report a Duo check that the tools could not make.
 
 Audit types per platform (the Inspector and `XCUIAccessibilityAuditType` share them):
 
@@ -112,6 +114,7 @@ struct OrdersAccessibilityTests {
     }
 
     @Test func `Orders screen passes the accessibility audit`() throws {
+        defer { app.terminate() }            // or the next test's app dies as it starts (testing-swift)
         app.buttons["Orders"].tap()
         try app.performAccessibilityAudit()
 
@@ -126,11 +129,11 @@ struct OrdersAccessibilityTests {
 - Without a project to run against, do not build a stand-in app to run a test (building and running one takes
   the better part of an hour); say instead what only a run can show (whether a confirmation is a sheet or a
   popover on iPhone, which element an audit issue names) and how the test copes with either.
-- Swift Testing has no `continueAfterFailure`. A failure inside an XCUIAutomation call (a missing element, an
-  event that is not delivered) ends the test, and the runner restarts for the rest of the suite (Apple's
-  `modernize-tests`), so global state starts over. Apple does not say whether one audit call reports every issue
-  inside a `@Test`: on the first run, check that the report lists more than one issue. If it stops at the first,
-  collect the issues in the handler and record them yourself:
+- Swift Testing has no `continueAfterFailure`. In a `@Test`, one audit call reports every issue it finds, and a failed
+  XCUIAutomation call (a missing element) records an issue but does not end the test (Xcode 27.3, iOS simulator): guard
+  the steps that depend on an element with `try #require(element.waitForExistence(timeout: 5))`. After such a failure
+  xcodebuild restarts the runner and may run later tests again, so tests must not depend on order or on global state. To
+  put the element's identifier in the report, collect the issues in the handler and record them yourself:
 
 ```swift
 var issues: [String] = []
@@ -243,6 +246,7 @@ From the 27 releases, `XCUIDevice.shared.voiceOverService` drives VoiceOver in a
 
 ```swift
 @Test func `Checkout reads in order`() throws {   // in a @MainActor suite that launches the app
+    defer { app.terminate() }
     app.buttons["Checkout"].tap()
 
     let voiceOver = XCUIDevice.shared.voiceOverService
@@ -265,13 +269,16 @@ From the 27 releases, `XCUIDevice.shared.voiceOverService` drives VoiceOver in a
   where focus lands after a sheet closes.
 - Apple does not document the exact wording of an utterance (traits, punctuation). Print the utterances once,
   then assert on the stable parts with `contains`.
-- Apple's testing article says VoiceOver is not available in Simulator, and the service's documentation does not
-  say whether it runs there. Try `enable()` on the simulator; if it throws, run these tests on a device.
+- It runs in the iOS 27.3 simulator, although Apple's testing article says VoiceOver is not available there. Utterances
+  come in the simulator's language, so fix the language before asserting on a trait. `moveIn()` and `moveOut()` need the
+  Groups navigation style.
+- Turn it off in a `defer`. After an interrupted run it can stay on and make the next suite fail: check it first.
 
 ## Manual passes on a device
 
-Apple says VoiceOver, Voice Control, Switch Control and Assistive Access are not available in Simulator. One
-setting or technology at a time, through the main tasks (Apple's testing article):
+Apple says VoiceOver, Voice Control, Switch Control and Assistive Access are not available in Simulator; what does run
+there is VoiceOver driven by `XCUIVoiceOverService` (above). One setting or technology at a time, through the main tasks
+(Apple's testing article):
 
 - **Settings** (Settings › Accessibility): Bold Text, Larger Accessibility Sizes, Button Shapes / Show Borders,
   On/Off Labels, Reduce Transparency, Increase Contrast, Differentiate Without Color, Color Filters, Reduce

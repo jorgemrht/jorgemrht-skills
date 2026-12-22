@@ -1,6 +1,6 @@
 # Jorgemrht Skills
 
-![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-blue)
+![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-blue)
 ![Xcode 27+](https://img.shields.io/badge/Xcode-27%2B-blue)
 ![Swift 6.4+](https://img.shields.io/badge/Swift-6.4%2B-orange)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
@@ -23,7 +23,7 @@ to take them all without asking, or leave out `-g` to install them only in the c
 
 ![Apple Development](documentation/apple-development/images/apple-development.jpg)
 
-Four skills for building apps on Apple platforms 27 with Xcode 27 and Swift 6.4. They complement Apple's own agent
+Six skills for building and shipping apps on Apple platforms 27 with Xcode 27 and Swift 6.4. They complement Apple's own agent
 skills (`swiftui-specialist`, `swiftui-whats-new-27`, `modernize-tests` and others), load by themselves when a task
 matches them, and follow Apple wherever Apple's documentation or SDK says otherwise.
 
@@ -37,7 +37,7 @@ xcrun agent skills export --output-dir ~/.claude/skills
 ```
 
 After each Xcode update, run it again with `--replace-existing` to get Apple's latest versions. Without Apple's
-skills, these four still load, but the topics they hand over to Apple's skills go uncovered.
+skills, these six still load, but the topics they hand over to Apple's skills go uncovered.
 
 | Skill | What it covers | Docs |
 |---|---|---|
@@ -45,6 +45,8 @@ skills, these four still load, but the topics they hand over to Apple's skills g
 | **Concurrency Swift** | Swift 6.4 concurrency: settings, isolation, `Sendable`, actors, `Mutex`, tasks, cancellation, diagnostics | [concurrency-swift](documentation/apple-development/concurrency-swift.md) |
 | **Testing Swift** | Swift Testing design: expected values, parameterized cases, traits, isolation, async and UI tests | [testing-swift](documentation/apple-development/testing-swift.md) |
 | **Accessibility SwiftUI** | VoiceOver, Voice Control, Switch Control, keyboard, hit regions, Dynamic Type, audits, accessibility tests | [accessibility-swiftui](documentation/apple-development/accessibility-swiftui.md) |
+| **Performance Swift** | Swift code that is slow or allocates too much: copies, lookups, ownership, `UniqueArray`, `Span`, binary data | [performance-swift](documentation/apple-development/performance-swift.md) |
+| **Review App Store** | What App Review would reject: guidelines, upload checks, privacy, purchases, review notes, replies to rejections | [review-appstore](documentation/apple-development/review-appstore.md) |
 
 How they work together, what they share and which Apple skills they complement:
 [Apple Development docs](documentation/apple-development/README.md).
@@ -142,6 +144,16 @@ publishing and a real update test. It lives in its own repository, and this mark
 /plugin install macos-sparkle-updates@jorgemrht-skills
 ```
 
+**[DSUIKit](https://github.com/jorgemrht/DSUIKit)** is a Swift package, not a skill: a SwiftUI design system for every
+Apple platform, built on Apple's own styles and modifiers. It brings buttons, Liquid Glass buttons, text fields, forms,
+cards, banners, skeletons and more, a color theme that starts from Apple's values, and tokens for spacing, size, corner
+radius and opacity. It needs Xcode 27.1 or later and version 27 or later of each platform. In Xcode, choose *File > Add
+Package Dependencies* and enter its URL, or add it to `Package.swift`:
+
+```swift
+.package(url: "https://github.com/jorgemrht/DSUIKit", from: "3.0.0")
+```
+
 ## Repository structure
 
 Each family of skills is a plugin of its own in `plugins/`, with the same layout, so new families and new skills
@@ -156,7 +168,9 @@ plugins/
     │   ├── interface-swiftui/                           # SKILL.md, references/, evals/, agents/, assets/
     │   ├── concurrency-swift/
     │   ├── testing-swift/
-    │   └── accessibility-swiftui/
+    │   ├── accessibility-swiftui/
+    │   ├── performance-swift/
+    │   └── review-appstore/
     └── CHANGELOG.md
 documentation/
 └── apple-development/                                   # one page per skill, with its banner

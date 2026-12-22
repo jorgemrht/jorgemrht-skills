@@ -1,7 +1,7 @@
 {
   "name": "apple-development",
-  "version": "1.0.0",
-  "description": "SwiftUI interfaces, Swift concurrency, Swift Testing and accessibility for apps on Apple platforms 27 with Swift 6.4, complementing Apple's own skills from Xcode 27.",
+  "version": "1.1.0",
+  "description": "SwiftUI interfaces, Swift concurrency, performance, Swift Testing, accessibility and App Store review for apps on Apple platforms 27 with Swift 6.4, complementing Apple's own skills from Xcode 27.",
   "author": {
     "name": "Jorgemrht",
     "url": "https://github.com/jorgemrht"
@@ -17,13 +17,16 @@
     "concurrency",
     "swift-testing",
     "accessibility",
+    "performance",
+    "app-store",
+    "app-review",
     "xcode-27"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Apple Development",
-    "shortDescription": "SwiftUI, concurrency, testing and accessibility for Apple platforms 27",
-    "longDescription": "Four skills for apps on Apple platforms 27 with Xcode 27 and Swift 6.4 that complement Apple's own skills: SwiftUI interfaces (Liquid Glass, toolbars, layout, foldables, localization), Swift concurrency (isolation settings, Sendable, actors, @concurrent, cancellation), Swift Testing design (expected values, parameterized tests, isolation of test suites, UI tests) and accessibility in every SwiftUI view (VoiceOver, hit regions, Dynamic Type, audits).",
+    "shortDescription": "SwiftUI, concurrency, performance, testing, accessibility and App Store review",
+    "longDescription": "Six skills for apps on Apple platforms 27 with Xcode 27 and Swift 6.4 that complement Apple's own skills: SwiftUI interfaces (Liquid Glass, toolbars, layout, foldables, localization), Swift concurrency (isolation settings, Sendable, actors, @concurrent, cancellation), Swift Testing design (expected values, parameterized tests, isolation of test suites, UI tests), accessibility in every SwiftUI view (VoiceOver, hit regions, Dynamic Type, audits), Swift performance (copies, allocations, ownership, spans) and App Store review (guidelines, upload checks, review notes, rejections).",
     "developerName": "Jorgemrht",
     "category": "Developer Tools",
     "capabilities": [],
@@ -31,7 +34,7 @@
     "defaultPrompt": [
       "Build this SwiftUI screen for iOS and macOS 27 with a minimizing toolbar and a Liquid Glass button.",
       "Fix this Swift 6 concurrency error and tell me where this type should be isolated.",
-      "Review these Swift Testing tests and the accessibility of this view."
+      "Check whether Apple would reject this app before I submit it."
     ],
     "brandColor": "#F05138",
     "composerIcon": "./assets/icon-small.png",

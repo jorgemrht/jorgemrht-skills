@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-Any issue filter is narrow: it returns true only for the contrast issue on the logo element, matched by identifier, references #482, and never ignores every issue.
+Only the logo's contrast issue is let through, matched by its type and its element or identifier, with a comment that names #482. Every other issue still fails the test, either because the handler returns false or because it collects the issues and an expectation afterwards requires that there are none.

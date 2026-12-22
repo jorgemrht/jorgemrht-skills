@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: unique-array-in-a-model
+expected_outcome: |
+  Explains that UniqueArray is noncopyable, so the struct cannot hold it, @Observable does not accept it and the
+  loop in the class fails; says it is not faster than Array here, recommends going back to Array changed in place,
+  and gives code that compiles.

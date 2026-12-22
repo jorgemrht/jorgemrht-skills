@@ -74,8 +74,10 @@ xcodebuild -project App.xcodeproj -target App -showBuildSettings \
   | grep -E 'SWIFT_(VERSION|DEFAULT_ACTOR_ISOLATION|APPROACHABLE_CONCURRENCY|UPCOMING_FEATURE_)'
 ```
 
-Or search `project.pbxproj`, remembering that a value missing from a target falls back to the project level and then
-to the spec default above.
+Or search the project file inside `App.xcodeproj`: `project.pbxproj`, or the JSON `.xcproj` file that Xcode 27.2 and later
+create by default ([format](https://developer.apple.com/documentation/xcode/updating-your-xcode-project-configuration-file-format)).
+Finding no `.pbxproj` does not mean that the settings are missing. A value missing from a target falls back to the
+project level and then to the spec default above.
 
 ## Swift package settings (tools 6.4)
 

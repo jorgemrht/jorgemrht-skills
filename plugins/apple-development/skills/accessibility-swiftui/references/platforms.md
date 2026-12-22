@@ -78,6 +78,7 @@ From HIG Accessibility (https://developer.apple.com/design/human-interface-guide
   the Crown ([edit](https://developer.apple.com/documentation/swiftui/focusinteractions/edit)), so write
   `.focusable()` and then `.digitalCrownRotation(…)`, in the order of Apple's examples
   ([digitalCrownRotation(_:)](https://developer.apple.com/documentation/swiftui/view/digitalcrownrotation(_:))).
+  The other order, or no `focusable()`, compiles and the Crown then does nothing, even after a tap (watchOS 27.3 simulator).
   The `detent:` form settles on multiples of `by:` and takes integer values too. Like any custom value control,
   give it a label, a value and an adjustable action (SKILL.md, Gestures and custom controls):
 

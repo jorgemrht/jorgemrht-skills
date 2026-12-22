@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: files
 weight: 1
 ---
 
-The run writes SettingsView.swift and no other project file: no String Catalog, no extra Swift file, no build-setting change.
+SettingsView.swift is in the list, and no other project file is: no String Catalog, no other Swift source for the app, no project file. Scratch files used only to compile or test do not count.

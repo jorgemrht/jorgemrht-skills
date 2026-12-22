@@ -1,8 +1,9 @@
 # What Swift 6.4 added, and what is not there yet
 
-Read it before recommending `Continuation`, `withTaskCancellationShield`, `await` in `defer`, `~Sendable`, `weak let`
-or any other proposal newer than Swift 6.2; not for everyday `async`/actor code. Statuses are from the proposals' own
-status lines in `swiftlang/swift-evolution`. On a newer toolchain, re-read the status line and
+Read it when Release and Debug builds behave differently, and before recommending `Continuation`,
+`withTaskCancellationShield`, `await` in `defer`, `~Sendable`, `weak let` or any other proposal newer
+than Swift 6.2; not for everyday `async`/actor code. Statuses are from the proposals' own status lines in
+`swiftlang/swift-evolution`. On a newer toolchain, re-read the status line and
 `swiftc -print-supported-features` before relying on this page.
 
 ## Implemented in Swift 6.4
@@ -29,11 +30,24 @@ All of the "language" rows work in Swift 6 mode with no feature flag. The `anyAp
 available in iOS 27.0 or newer" against an older deployment target; at this skill's baseline that never applies, as
 long as the target or package sets its deployment targets to 27.
 
+## Correct code that the 6.4.4 compiler breaks
+
+Suspect these when a build behaves differently in Release, or a task never ends, and the code is right. All four were
+reproduced with Swift 6.4.4; check each issue on a newer toolchain and drop the workaround once it is fixed.
+
+| Shape | What happens | Write |
+|---|---|---|
+| An async closure or generic function that writes its result twice on one path (`return` in `do` and in `catch`, or a `var` changed in an `if`) | Release: zeros in place of the value, or a crash ([92698](https://github.com/swiftlang/swift/issues/92698)) | One `return` after a `let` ([tasks-and-cancellation.md](tasks-and-cancellation.md#one-write-per-path-in-release-builds)) |
+| An `async rethrows` function that passes to another one a closure which builds an enum case with two or more associated values | Debug and Release: when the closure throws, the task never resumes, and no `defer` or `catch` runs ([91937](https://github.com/swiftlang/swift/issues/91937)) | `async throws`, or typed throws (`throws(Failure)`), in the outer function; or build the case in a separate function |
+| A library without NonisolatedNonsendingByDefault: an `async` overload in a protocol extension that takes an enum with a large payload and forwards to the requirement, called through `any P` from another module | Release: crash ([94195](https://github.com/swiftlang/swift/issues/94195)) | Turn that upcoming feature on in the library, or mark the overload `nonisolated(nonsending)` |
+| A reference-counted property (`Data`, an array) of a `~Copyable` struct that also stores an `Any`, copied to a local that is used after a `consuming` call | Release: the local reads freed memory ([95718](https://github.com/swiftlang/swift/issues/95718)) | Use the copy before the `consuming` call, or have that method return the value |
+
 ## From earlier releases (Swift 6.0 to 6.3), still often missed
 
 | Proposal | Release | What |
 |---|---|---|
 | SE-0481 | 6.3 | `weak let`: an immutable weak reference, so a `final class` holding one to a `Sendable` class passes the `Sendable` check with no `@unchecked` (a `weak var` is rejected as mutable state) |
+| SE-0491 | 6.3 | Module selectors: `_Concurrency::Task { … }` reaches Swift's `Task` in an app with a model named `Task`. Renaming the model is still clearer |
 | SE-0461 | 6.2 | `nonisolated(nonsending)` and `@concurrent`; the default behaviour needs NonisolatedNonsendingByDefault |
 | SE-0466 | 6.2 | Default `MainActor` isolation per module |
 | SE-0470 | 6.2 | Isolated conformances (`extension T: @MainActor P`) |
@@ -54,8 +68,9 @@ Do not recommend these on Swift 6.4; mention them only when the user asks what i
 | SE-0540 default target settings for packages | Implemented (Swift 6.5) |
 | SE-0538 `disconnected` | Accepted |
 | SE-0553 task identity | Accepted |
-| SE-0526 deadline | Accepted with modifications |
-| SE-0568 task cancellation scopes | In review |
+| SE-0526 `withDeadline` | Accepted with modifications |
+| SE-0568 `withTaskCancellationScope` | Accepted: for now, a child task in a group is what you cancel on its own |
+| SE-0478 file-level isolation (`default @MainActor`) | Accepted: until then, set it per module or annotate the types |
 | SE-0571 `@once` functions | In review (closures run exactly once could consume noncopyable captures such as a `Continuation`) |
 | SE-0505 delayed enqueuing | Returned for revision |
 

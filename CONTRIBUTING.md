@@ -23,9 +23,13 @@ agreed before the work is done. Small fixes can go straight to a pull request.
    the command.
 5. Try the change in at least one agent, for example by installing your branch into a scratch project with
    `npx skills add <path-to-your-clone> --skill <skill>`.
-6. Run the evals in the skill's `evals/` folder from that folder:
-   `claude plugin eval . --allow-tools Write,Edit,Bash --scaffold`. They run the model for real, on your own account. If
-   the change fixes a mistake the agent made, add a case that would have caught it.
+6. Run the skill's evals from the skill's own folder (`plugins/<plugin>/skills/<skill>`, not from `evals/`, which leaves
+   the skill out): `claude plugin eval . --allow-tools Write,Edit,Bash --scaffold --output-dir <folder outside the repo>`.
+   Each case runs with and without the skill. They run the model for real, on your own account. If
+   the change fixes a mistake the agent made, add a case that would have caught it. In graders, use
+   `focus: last_message` or the file the prompt names: with `focus: trace` the judge sees only the start and end of a
+   long session. The sandbox blocks macro plugins (`@State`, `#Preview`), so no grader can require a clean SwiftUI build:
+   check that the compiler ran with a `tool_used` grader, and compile the delivered code yourself.
 7. Update the skill's page in `documentation/<plugin>/` when what the skill does or when it loads changes.
 8. Open a pull request that says what changed, why, and which official page or SDK line supports it.
 
@@ -39,7 +43,10 @@ agreed before the work is done. Small fixes can go straight to a pull request.
 - Complement Apple's skills; do not repeat them. Add only what an agent would get wrong or miss without the skill, and
   point to Apple's skill where it already covers a topic.
 - Apple wins: every API comes from the SDK interface or Apple's documentation, and where a skill and Apple disagree,
-  Apple's documentation is followed unless the SDK shows it is wrong.
+  Apple's documentation is followed unless the SDK or a test shows it is wrong.
+- Never state a behaviour you deduced. Run it on each device, pose and platform the sentence names, even when Apple
+  documents it; if the result differs, write what you measured, with the version ("on iOS 27.3"), and what Apple says.
+  Attribute what cannot be tested, such as an App Store rule, to the page that says it.
 - The Apple Development baseline is Xcode 27, Swift 6.4 and the version 27 SDKs on every platform: no `#available`
   checks or fallbacks for older systems.
 - Use one term per concept across all files, and write in English.

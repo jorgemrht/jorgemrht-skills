@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: 'swiftc|swift build|swift test|swift-frontend|xcodebuild'
 weight: 1
 ---
 
-The corrected ThemeKit code builds in a package with swift-tools-version 6.4 with the Xcode 27.3 toolchain.
+The compiler ran on the corrected ThemeKit code. Whether it passed is in the next grader: the eval's sandbox blocks macro plugins.

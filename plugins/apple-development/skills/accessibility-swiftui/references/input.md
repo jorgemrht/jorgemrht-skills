@@ -125,7 +125,9 @@ HStack {
   applies when people look at the view or a pointer is over it
   ([CustomHoverEffect](https://developer.apple.com/documentation/swiftui/customhovereffect)), and put
   `hoverEffectGroup()` on the row so looking anywhere on it shows the control
-  ([hoverEffectGroup()](https://developer.apple.com/documentation/swiftui/view/hovereffectgroup())). The effect
+  ([hoverEffectGroup()](https://developer.apple.com/documentation/swiftui/view/hovereffectgroup())). The group is
+  not optional: on the visionOS 27.3 simulator, the same button at opacity 0 in a row without it never appeared, not
+  even when aimed at directly, and did not respond to taps. The effect
   runs outside the app, which cannot read it, so keep the named action. The control stays in the accessibility
   tree on purpose: it is not a hidden control in the sense of SKILL.md. The closure form of `hoverEffect` and
   `hoverEffectGroup()` exist only on visionOS:
@@ -174,7 +176,7 @@ HStack {                                                // visionOS
 | If the view … | Use … |
 |---|---|
 | Can be a `Button`, `Toggle` or `NavigationLink` with a custom style | The control, with no `focusable`: it already takes focus as system controls do |
-| Must act as a button but stay a gesture view | `.focusable(interactions: .activate)`: on iOS, iPadOS and macOS it then takes focus only when keyboard navigation is on in Settings, as buttons do; on tvOS and watchOS always. Add the `.isButton` trait and a default `accessibilityAction`, then check with the keyboard that it activates |
+| Must act as a button but stay a gesture view | `.focusable(interactions: .activate)`: on iOS, iPadOS and macOS it then takes focus only when keyboard navigation is on in Settings, as buttons do; on tvOS and watchOS always. Add the `.isButton` trait and a default `accessibilityAction`. Focus alone does not make the gesture answer the keyboard: Space and Return on the focused view did not run its `onTapGesture` (iOS 27.3 simulator, Full Keyboard Access off), so add `.onKeyPress(.space) { activate(); return .handled }`. On tvOS, select does run it |
 | Takes keys or the Digital Crown (a player, a canvas, a Crown value) | `.focusable()`: every interaction, `.edit` included, so a tap or click focuses it and Tab reaches it even with keyboard navigation off, as with a text field; not for a button-like view |
 
 - Keep the system focus effect on a view that takes keyboard focus: `.focusEffectDisabled()` removes it (a focus
@@ -228,7 +230,7 @@ VStack(alignment: .leading) {
 - In a sheet or dialog you build, give the cancelling button `.keyboardShortcut(.cancelAction)` (Escape) and the
   confirming one `.keyboardShortcut(.defaultAction)` (Return), as keyboard users expect
   ([cancelAction](https://developer.apple.com/documentation/swiftui/keyboardshortcut/cancelaction)). Apple's pages
-  do not promise that a sheet without such a button closes on Escape:
+  do not promise that a sheet without such a button closes on Escape (on macOS 27.2 it did; an overlay you build does not):
 
 ```swift
 Button("Cancel", role: .cancel) { dismiss() }

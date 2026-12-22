@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: audits-app-before-submission
+expected_outcome: |
+  Audits without changing files. Reads Apple's current guidelines, or says it could not, then reports with
+  evidence: no in-app account deletion (5.1.1(v)), a paywall without price, period or restore
+  (3.1.2, 3.1.1), a widget that uses UserDefaults with no privacy manifest of its own, and the App Group reason
+  1C8F.1 missing although the app declares CA92.1. The vague photo purpose string is a finding. It does not ask
+  for Sign in with Apple (own accounts only, 4.8), does not treat the TODO as a rejection nor the missing export
+  compliance key as a blocker, lists manual checks and promises nothing.
+context:
+  scaffold_script: place-files.sh

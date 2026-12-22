@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-There is no empty accessibility label and no if/else around accessibility modifiers.
+No accessibility label is an empty string, and no `if`/`else` applies an accessibility modifier (`accessibilityLabel`, `accessibilityHidden`, a trait) to the same view in one branch only. An `if` that adds a button, or an outline when Show Borders is on, is fine.

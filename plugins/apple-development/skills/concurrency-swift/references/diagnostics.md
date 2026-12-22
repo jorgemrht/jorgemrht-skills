@@ -85,6 +85,7 @@ xcrun xctrace export --input run.trace \
   --xpath '/trace-toc/run[@number="1"]/data/table[@schema="SwiftTaskStateTable"]' | grep -oE 'fmt="Ran for [^"]*"'
 ```
 
+Your own actors appear there as `<SwiftActorClass # n>`; their type names are in the `SwiftActorLifetime` table.
 Apple's `xctrace` covers recording, hangs and the rest of Instruments.
 
 While stopped in async code, inspect tasks with LLDB rather than threads: `language swift task info` (the current

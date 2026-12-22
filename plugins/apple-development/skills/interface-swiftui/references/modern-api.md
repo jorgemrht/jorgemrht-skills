@@ -58,7 +58,9 @@ deprecations below; the compiler warns about all of them but the two noted under
   that need different data (empty, full) get one type each.
 - **`.task(id:)`** for work tied to a value: it starts when the view appears, is cancelled when it disappears, and
   restarts when `id` changes to a different value. `onAppear { Task { … } }` does none of the cancelling. For a
-  search field it is also the debounce (see `search.md`).
+  search field it is also the debounce (see `search.md`). A sheet or a `fullScreenCover` on top does not make the
+  presenter disappear: no `onDisappear`, and its `.task` keeps running, while a push stops both. To pause work under a
+  presentation, use the state that presents it.
 - **`Label(_:systemImage:)`** for icon and text together, not an `HStack` of `Image` and `Text`: toolbars, menus,
   lists and accessibility then present it the right way for the context.
 - **`ContentUnavailableView`** for empty and no-results states; for a search, `ContentUnavailableView.search(text:
@@ -86,7 +88,8 @@ deprecations below; the compiler warns about all of them but the two noted under
 - **`Slider`** (26): `neutralValue:` when the resting value is inside the range (playback speed 1×), so the filled
   track starts there; `enabledBounds:` limits what the thumb can reach instead of clamping afterwards;
   `currentValueLabel:` shows the value; `ticks: { SliderTick(…) }`, or `step:` with a `tick:` closure, marks values.
-  Not on tvOS.
+  Not on tvOS. On iOS, `Slider(value:in:step:)` with a label draws a tick at every step even without `tick:`; the form
+  without a label draws none, so for a fine step use that one with `accessibilityLabel(_:)`.
 - **Web pages and file previews have SwiftUI views**: `WebView(url:)`, or `WebView(page)` with
   `@State private var page = WebPage()` when you need the title, navigation or JavaScript; `quickLookPreview($url)`
   or `quickLookPreview($selection, in: urls)` for local files. No representable around `WKWebView` or
@@ -106,6 +109,8 @@ deprecations below; the compiler warns about all of them but the two noted under
 - **A `private var` with a default no longer hides a view's memberwise initializer** (Swift 6.4, SE-0502): it is
   left out of the initializer, so do not write an `init` only for that. A `private let` without a value still makes
   the initializer private.
+- **`some View?` and `any Transferable?` need no parentheses** (Swift 6.4, SE-0521): write `var badge: some View?`, not
+  `(some View)?`.
 
 ```swift
 Slider(value: $rate, in: 0.5...2, neutralValue: 1) {
@@ -136,6 +141,9 @@ WebView(page)                                              // import WebKit
   [NSViewRepresentable](https://developer.apple.com/documentation/swiftui/nsviewrepresentable)). Return a size from
   `sizeThatFits(_:uiView:context:)` or `sizeThatFits(_:nsView:context:)`, which can run several times per layout
   pass; `nil` keeps the default sizing.
+- **To tell a represented view why it is updating**, define a `TransactionKey`, write the state inside
+  `withTransaction(\.key, value) { … }` and read `context.transaction` in `updateUIView`. A write after an `await` no
+  longer carries it.
 - **A hosting controller reports its size through `sizingOptions`.** A `UIHostingController` has none by default,
   so its `preferredContentSize` stays zero: set `.preferredContentSize` for a popover, or `.intrinsicContentSize`
   when Auto Layout places its view and the content can change size, instead of measuring the content

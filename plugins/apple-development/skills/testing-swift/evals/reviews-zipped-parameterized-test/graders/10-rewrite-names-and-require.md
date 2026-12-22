@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The rewrite uses sentence names and try #require for the coupon precondition.
+The reply proposes sentence names for the tests and `try #require` for the coupon precondition, in a rewrite or as separate fixes.

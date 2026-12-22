@@ -54,10 +54,15 @@ var body: some View {
   ([compositingGroup()](https://developer.apple.com/documentation/swiftui/view/compositinggroup())), so it goes
   before the effect in the chain. It is not a performance tool. A blend result depends on what lies behind it:
   never rely on blending for the contrast of text or controls.
+- **To cut a hole**, give the shape `.blendMode(.destinationOut)` and put `.compositingGroup()` on the container that
+  holds it. Without the group the hole is black.
 - **Opacity from a design file.** A layer's (group's) opacity dims the group as one flattened image, while `opacity`
   on a container dims each child, so overlapping children show through each other: translate it as
   `.compositingGroup().opacity(x)`. A fill's opacity belongs to that fill alone,
   `.background(.tint.opacity(0.2), in: .capsule)`, which leaves the text and icons on it opaque.
+- **An endless animation does not always stop when it cannot be seen** (iOS 27.3). `repeatForever` stops under a pushed screen, in
+  another tab and in a `List` row scrolled away. It keeps running off screen in a `VStack` inside a `ScrollView`, after a
+  jump in a `LazyVStack`, and under a sheet or a full-screen cover: stop it there with your own state.
 - An empty area that takes taps is `Color.clear.contentShape(.rect)`, never a colour at 0.001 opacity, which is
   still a full-size layer drawn for nothing (`accessibility-swiftui`, `references/input.md`).
 - `drawingGroup()` renders the subtree into one offscreen image. It holds only what SwiftUI draws itself (text,

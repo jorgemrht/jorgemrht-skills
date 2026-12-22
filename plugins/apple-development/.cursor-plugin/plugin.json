@@ -1,7 +1,7 @@
 {
   "name": "apple-development",
-  "version": "1.0.0",
-  "description": "SwiftUI interfaces, Swift concurrency, Swift Testing and accessibility for apps on Apple platforms 27 with Swift 6.4, complementing Apple's own skills from Xcode 27.",
+  "version": "1.1.0",
+  "description": "SwiftUI interfaces, Swift concurrency, performance, Swift Testing, accessibility and App Store review for apps on Apple platforms 27 with Swift 6.4, complementing Apple's own skills from Xcode 27.",
   "author": {
     "name": "Jorgemrht"
   },
@@ -17,12 +17,17 @@
     "concurrency",
     "swift-testing",
     "accessibility",
+    "performance",
+    "app-store",
+    "app-review",
     "xcode-27"
   ],
   "skills": [
     "skills/interface-swiftui",
     "skills/concurrency-swift",
     "skills/testing-swift",
-    "skills/accessibility-swiftui"
+    "skills/accessibility-swiftui",
+    "skills/performance-swift",
+    "skills/review-appstore"
   ]
 }

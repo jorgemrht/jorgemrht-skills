@@ -31,10 +31,13 @@ outlive a layout change, dismissing, dialogs and error alerts, and zoom or cross
   rule, sizing, placement and the sheet's background.
 - **The choice lives in the sheet's buttons; `onDismiss` runs for every dismissal.** It runs when the person swipes
   the sheet away, when code sets the item to `nil`, and when the item changes to another value, which dismisses the
-  sheet and presents a new one ([sheet(item:onDismiss:content:)](https://developer.apple.com/documentation/swiftui/view/sheet(item:ondismiss:content:));
-  the same for `fullScreenCover`). It cannot tell these apart, so Save and Cancel do their work in their own actions
+  sheet and presents a new one ([sheet(item:onDismiss:content:)](https://developer.apple.com/documentation/swiftui/view/sheet(item:ondismiss:content:))).
+  It cannot tell these apart, so Save and Cancel do their work in their own actions
   and `onDismiss` keeps only what is right however the sheet left, such as reloading a list. Never clear the item, a
   selection or a draft there: on a replacement it can wipe what the new sheet opened with.
+- **`fullScreenCover(item:)` replaces its item differently** (measured on iOS and iPadOS 27.3): `onDismiss` does not run,
+  and the new item's content keeps the old one's `@State`, so a draft typed for one item shows up in the next. Put
+  `.id(item.id)` on the content.
 
 ```swift
 enum Sheet: Identifiable {

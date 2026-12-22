@@ -52,6 +52,9 @@ against hangs, not as a performance check:
   only a wait that reacts to it: a test parked on a continuation nobody resumes records the issue and keeps
   running, and the whole run with it. Wait on an `AsyncStream` instead
   ([async-and-isolation.md](async-and-isolation.md), "Time, delays and cancellation").
+- In CI, xcodebuild can end a test that hangs: `-test-timeouts-enabled YES -default-test-execution-time-allowance 60
+  -maximum-test-execution-time-allowance 60` fails it, restarts the runner and goes on with the rest. `swift test` has no
+  such flag.
 
 Source: Apple, [Limiting the running time of
 tests](https://developer.apple.com/documentation/testing/limitingexecutiontime).

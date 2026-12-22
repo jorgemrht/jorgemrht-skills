@@ -4,7 +4,7 @@ description: "SwiftUI on Apple platforms 27+, beyond Apple's swiftui-specialist 
 compatibility: Requires Xcode 27 or later, Swift 6.4 or later and the version 27 SDKs or later; covers iOS, iPadOS, macOS, watchOS, tvOS, visionOS and Mac Catalyst.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Jorgemrht
 ---
 
@@ -40,7 +40,8 @@ documentation ("Check a symbol" below) before relying on what this skill says ab
 | `@State` macro errors, `@ContentBuilder`, `reorderable()`, swipe actions outside `List`, `AsyncImage` caching, toolbar overflow and pinning, `alert`/`confirmationDialog(item:)` | `swiftui-whats-new-27` |
 
 - Known disagreements today: `swiftui-whats-new-27` teaches `toolbarMinimizeBehavior`, which does not exist (see
-  below), and a `.topBarPinnedTrailing` item that never overflows (`references/system-chrome.md`); Xcode's own Liquid
+  below), a `.topBarPinnedTrailing` item that never overflows (`references/system-chrome.md`), and a swipe
+  example that forgets the open row (`references/scrolling.md`, "Swipe actions outside a list"); Xcode's own Liquid
   Glass and toolbar notes predate 27 (`references/liquid-glass.md`), and its `localization` and `translation` skills
   edit String Catalogs only through Xcode's tools (`references/localization.md`).
 - **Check a symbol** you are not sure of before writing it. Grep both interfaces of the platform's SDK (glass,
@@ -57,7 +58,11 @@ documentation ("Check a symbol" below) before relying on what this skill says ab
 ## Switching modifiers by state
 - **Switch with the API, not with a branch.** The same view on both sides of an `if`, differing only in a
   modifier, is two views to SwiftUI: state inside the branch resets (child `@State`, a field's focus and editing,
-  scroll position) and the change animates as a removal and an insertion.
+  scroll position) and the change animates as a removal and an insertion. The `@State` of the view that holds the
+  `if` survives. When someone says that text kept there is lost, do not blame the branch: it costs the field its focus
+  and editing; the text goes only if the parent recreates the whole view (a new `id`, a branch higher up).
+- **Say what the modifier means to people**: `opacity` only dims, so the control still edits and VoiceOver reads it as
+  enabled; `disabled(_:)` stops editing and reads as dimmed.
 
 | If the modifier … | Use … |
 |---|---|
@@ -79,9 +84,9 @@ TextField(seat.label, text: $note)
   above content; rows, cards and glass on glass blur the hierarchy. Use the glass button styles.
 - **Give every toolbar action a title and a symbol.** The bar shows the symbol; the overflow menu, VoiceOver, the Mac's
   customization sheet and narrow bars use the title. Place items semantically, put `.toolbar` on the view inside the
-  stack, group related items instead of spacing them, and keep text items apart (`references/system-chrome.md`).
-- **Let the system place search.** `.searchable` goes on the `NavigationStack`, the split view or the `TabView`; a
-  tab app gets one `Tab(role: .search)`. No hand-built search bar (`references/search.md`).
+  stack, group related items with a `ToolbarSpacer(.fixed)` between groups, and keep text items apart (`references/system-chrome.md`).
+- **Let the system place search.** `.searchable` goes on the `NavigationStack` or the split view; a tab app gets one
+  `Tab(role: .search)` with it on the stack inside. No hand-built search bar (`references/search.md`).
 - **Close keeps the person's work.** `ButtonRole.close` promises that nothing is lost; a sheet that holds unsaved
   edits saves them, or offers Cancel and Done, and asks before discarding (HIG Sheets). `dismissalConfirmationDialog`
   does not fire on a sheet (`references/system-chrome.md`).
@@ -142,7 +147,7 @@ ScrollView { TripTimeline() }
 - [ ] No custom background, blur or scrim on bars, tab bars or sheets; no glass on rows, cards or on glass.
 - [ ] Glass shapes that sit together share one `GlassEffectContainer`; at most one prominent button per view.
 - [ ] Toolbar items have title and symbol, a semantic placement, and `.toolbar` sits on the content view;
-  `.searchable` sits on the stack, split view or `TabView`, never in a hand-built bar.
+  `.searchable` sits on the stack or split view, never in a hand-built bar.
 - [ ] Literal spacing and padding only from a central design scale; no fixed frames around text.
 - [ ] Text follows the project's localization convention; no catalog, keys or symbols the task did not ask for.
 - [ ] `navigationDestination` sits outside lazy containers, once per data type per stack.

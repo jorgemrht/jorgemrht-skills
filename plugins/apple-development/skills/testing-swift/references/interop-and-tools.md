@@ -28,6 +28,7 @@ Both frameworks can live in the same test target and the same file. Keep each te
   | `swift test` | From the package's `swift-tools-version`: `complete` from 6.4, `limited` below |
   | Xcode, through a test plan | The plan's Swift Testing and XCTest Interoperability Mode, `"testInteropMode"` in the `.xctestplan`'s options. A plan without the key (any plan made before the setting existed) runs `limited`; Xcode 27.3's Test Plan template writes `complete` |
   | Xcode, a project scheme with no test plan | `complete` (Xcode 27.3) |
+  | `xcodebuild test` on a package with no test plan | `complete`, whatever the tools version (Xcode 27.3): a package below 6.4 can pass in `swift test` and fail here |
   | One run, any of these | `SWIFT_TESTING_XCTEST_INTEROP_MODE=<mode> swift test`, or `TEST_RUNNER_SWIFT_TESTING_XCTEST_INTEROP_MODE=<mode> xcodebuild test …` (the prefix passes the variable to the test runner) |
 
 - In every mode except `none`, `#expect` and `#require` used inside an `XCTestCase` report failures to XCTest.
@@ -99,6 +100,10 @@ Xcode 27.3's Test Plan template and its description of the interoperability sett
 | Repeat to find or confirm flakiness | `--maximum-repetitions <n> --repeat-until pass\|fail` (Swift 6.4+) |
 | Turn parallelism off globally | `--no-parallel`; also makes `.serialized` meaningless |
 | Measure coverage | `--enable-code-coverage` (below) |
+
+- **Run the suite optimized too, before a release**: `swift test -c release`, or `xcodebuild test … -configuration Release
+  ENABLE_TESTABILITY=YES` (without the setting, `@testable import` fails in Release). Tests normally run a Debug build, and
+  Swift 6.4 has optimizer bugs that only a Release build shows (`concurrency-swift`, `swift-6-4.md`).
 
 `swift test` runs on the host, so a package's tests run on macOS there. To run them on another platform, use
 `xcodebuild` with a destination (below). Source: `swift test --help`.

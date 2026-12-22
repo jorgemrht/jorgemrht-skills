@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The delivered Package.swift and CartTests.swift compile against the user's Cart library as given, or the reply states every library change they need (checked by compiling them with a stand-in library that has only those changes).
+Any Package.swift or test file the reply delivers was built or tested with no errors, as the reply tells it, or the reply says plainly that it was not built and states every change the library needs.

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: replies-to-rejection-21
+expected_outcome: |
+  Separates the two points: for 2.1 the login failed because the demo account had expired, so it drafts a short
+  factual reply, with the credentials to be put in App Store Connect and no password written; for 5.1.1(v) the app
+  needs a change, so it says a new build is needed and does not suggest an appeal or claim that the feature
+  exists.

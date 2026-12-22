@@ -105,22 +105,22 @@ Image(systemName: isFavorite ? "star.fill" : "star")
 ## Hiding
 
 - Hide decorative images: `Image(decorative: "wave")` or `.accessibilityHidden(true)` (HIG VoiceOver).
-- Controls hidden visually with `opacity(0)`, `offset` off screen or a clipping frame remain in the accessibility
-  tree; remove them with `if`, or add `.accessibilityHidden(isHidden)` and `.allowsHitTesting(!isHidden)`, then
-  check in Accessibility Inspector that the element is gone (Apple's `opacity(_:)` page says nothing about
-  accessibility).
+- Controls hidden visually with `offset`, a clipping frame, `scaleEffect(0)`, a clear colour or a near-zero opacity
+  remain in the accessibility tree; remove them with `if`, or add `.accessibilityHidden(isHidden)` and
+  `.allowsHitTesting(!isHidden)`, then check in Accessibility Inspector that the element is gone. Exactly `opacity(0)`
+  does take them out (iOS 27.3, macOS 27.2), but Apple does not document it, so do not rely on it alone.
 
 ## Grouping and order
 
 | If … | Use … |
 |---|---|
-| A row's texts should read as one element | `.accessibilityElement(children: .combine)`: it merges them, labels joined in order; a child button can become a named action of the element ([combine](https://developer.apple.com/documentation/swiftui/accessibilitychildbehavior/combine)), so check the element's actions in Accessibility Inspector before adding an `accessibilityAction` that repeats it |
+| A row's texts should read as one element | `.accessibilityElement(children: .combine)`: it merges them, labels joined in order; a child button can become a named action of the element ([combine](https://developer.apple.com/documentation/swiftui/accessibilitychildbehavior/combine)), so check the element's actions in Accessibility Inspector before adding an `accessibilityAction` that repeats it (the same name twice shows once) |
 | A custom control needs one element whose label, value and actions you supply | `.accessibilityElement(children: .ignore)` |
 | The children stay separate in a container VoiceOver can enter and leave | `.accessibilityElement(children: .contain)`, which `XCUIVoiceOverService.moveIn()`/`moveOut()` can test |
-| The reading order inside a container is wrong | Fix the layout order first; else `.accessibilitySortPriority(_:)`, where higher reads first |
+| The reading order inside a container is wrong | Fix the layout order first; else `.accessibilitySortPriority(_:)`, where higher reads first; on the children of a `.combine` element it also sets the order of the joined label |
 | A label view belongs to its control | `.accessibilityLabeledPair(role:id:in:)`; `.accessibilityLinkedGroup(id:in:)` links related elements |
 | Long text is split across several text views (one `Text` per paragraph, columns) | The same `.accessibilityLinkedGroup(id:in:)` on each: when every member is a `Text`, `TextEditor` or `TextField`, VoiceOver moves by line, word and character across them as one text; a single image or button in the group makes it a plain link again ([its page](https://developer.apple.com/documentation/swiftui/view/accessibilitylinkedgroup(id:in:))) |
-| A drawn view such as a chart | `.accessibilityChildren { … }` for synthetic children; Swift Charts adds them itself, and `.accessibilityChartDescriptor(_:)` adds Audio Graphs |
+| A drawn view such as a chart | `.accessibilityChildren { … }` for synthetic children; Swift Charts adds them itself, and `.accessibilityChartDescriptor(_:)` adds Audio Graphs. In Swift Charts, marks that share an x value become one element with their total or average and lose their own `accessibilityLabel`; elements read in the order of the data, so sort it as the axis |
 
 - Keep reading text in text views: a `Canvas` has no accessibility for its parts
   ([Canvas](https://developer.apple.com/documentation/swiftui/canvas)), and text drawn there or shipped as an image
@@ -163,7 +163,7 @@ Take the first row that fits; the order is the order of preference.
 | A system control can stand in for accessibility | `.accessibilityRepresentation { Slider(value: $value, in: 0...100) { Text("Volume") } }`: SwiftUI hides the representation and uses it only for accessibility (https://developer.apple.com/documentation/swiftui/view/accessibilityrepresentation(representation:)) |
 | Neither fits | One element by hand: `.accessibilityElement(children: .ignore)`, a label, a value, `.isButton` or `accessibilityAdjustableAction`, and named actions |
 | The value has two axes (an XY pad, a pin to nudge) | The adjustable action has one axis (increment, decrement): add a named action per direction ("Move Up", "Move Right" …) that moves a fixed step within the range, and give both axes, with their range, in the value |
-| The surface needs raw touches (drawing, an instrument, a game board) | `.accessibilityDirectTouch(options:)`, as a last resort, plus named actions for its main interactions: `.requiresActivation` passes touches only after a VoiceOver activation; `.silentOnTouch` passes them at once with no speech, for a surface that makes its own sound ([AccessibilityDirectTouchOptions](https://developer.apple.com/documentation/swiftui/accessibilitydirecttouchoptions)) |
+| The surface needs raw touches (drawing, an instrument, a game board) | `.accessibilityDirectTouch(options:)`, as a last resort, plus named actions for its main interactions: `.requiresActivation` passes touches only after a VoiceOver activation; `.silentOnTouch` passes them at once with no speech, for a surface that makes its own sound ([AccessibilityDirectTouchOptions](https://developer.apple.com/documentation/swiftui/accessibilitydirecttouchoptions)). VoiceOver still asks the person to turn direct touch on in the rotor, so the named actions are not optional |
 
 - Pass direct-touch options with their label: `.accessibilityDirectTouch([.requiresActivation])` sends the array
   to the `Bool` parameter and does not compile.
@@ -215,8 +215,8 @@ struct RatingView: View {
   kind `.default`) answers the double tap itself (`accessibilityActivate()` returns `true`) in every state, the
   unrated one included; people change the value by swiping up and down.
 - An activation point on the selected star keeps ratings 1 to 5, but an unrated control has no star to aim at, so
-  a double tap there sets the rating to 1. Prefer the empty default action. Confirm with VoiceOver on a device,
-  since Simulator has no VoiceOver.
+  a double tap there sets the rating to 1. Prefer the empty default action. Confirm by hand with VoiceOver on a
+  device: Apple says that Simulator does not have it.
 - The filled and outlined symbols carry the state without relying on colour.
 - **A control people drag (a slider, a fill level): move the activation point with the value.** Assistive
   technologies start gestures at the activation point, otherwise taken from a descendant or the frame's centre

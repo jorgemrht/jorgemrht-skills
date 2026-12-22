@@ -8,7 +8,8 @@ previews. Toolbar and tab bar items in the vertical bar are in `vertical-bar.md`
   · [Two related views: ArrangementView](#two-related-views-arrangementview-271)
 - [Reserved regions](#reserved-regions-keeping-content-off-the-fold-271) ·
   [Container margins](#container-margins-that-follow-the-device-271) · [The hinge](#the-hinge-input-never-layout-271)
-- [Which half a window is on](#which-half-a-window-is-on-271) · [Checking a fold](#checking-a-fold)
+- [The outer display while filming](#the-outer-display-while-filming-271) ·
+  [Which half a window is on](#which-half-a-window-is-on-271) · [Checking a fold](#checking-a-fold)
 
 ## Availability (27.1)
 - Apple's `app-resizability` covers resizing, scenes and multiple windows, iPhone Duo included, and names only
@@ -48,7 +49,8 @@ Most screens need no fold code. Go down this list only as far as the screen requ
 ([Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)):
 
 1. System containers and chrome (`NavigationSplitView`, `NavigationStack`, `TabView`, toolbars, sheets, alerts,
-   menus) already resize and keep clear of the fold and the cameras.
+   menus) already resize and keep clear of the fold and the cameras. A tab app can show a sidebar when open
+   (`system-chrome.md`, "Sidebar or tab bar").
 2. Two related views side by side or layered: `ArrangementView`.
 3. A custom view that places its own content (a floating control, explicit frames, a custom `Layout`): reserved
    regions.
@@ -94,10 +96,14 @@ ArrangementView {
 - **Overlay**: on a flat display the primary sits on top of the secondary; folded, the secondary goes leading (or
   top) and the primary trailing (or bottom). So the primary is the layer in front (the controls), not the backdrop
   (the video). `overlayArrangementEdge(_:)` on a view moves it to the other side when folded: a `HorizontalEdge`
-  for a fold in landscape, a `VerticalEdge` for one in portrait, so set both when the arrangement takes both axes.
+  for a fold in landscape, a `VerticalEdge` for one in portrait, so set both when the arrangement takes both axes. Set it
+  on one of the two views only: if both ask for the same side they overlap there and the other half stays empty.
 - `\.overlayArrangementZIndex` gives the view's z-order (higher draws on top) and changes as the device folds, so a
   front layer can switch to a compact form while it covers the backdrop and expand when the fold puts it beside it.
-  No page lists the values each layout gets: check them on the iPhone Duo simulator.
+  On iOS 27.3 the front view reads 1 and the back one 0 while they overlap, and both read 0 once the fold puts them side
+  by side; no page lists the values, so test for greater than 0, not for a number.
+- **A pane reads its own size classes, not the window's**: side by side both are horizontally compact, however wide, and
+  stacked both are vertically compact. Do not read `horizontalSizeClass` inside a pane to learn about the window.
 
 ```swift
 ArrangementView {
@@ -120,6 +126,7 @@ ArrangementView {
   Widths in `splitArrangementLayoutSize` apply only side by side and heights only stacked, so give both when the
   split can take either axis; a fixed size can still shrink by priority
   ([Adjust layout sizing](https://developer.apple.com/documentation/swiftui/splitarrangementviewstyle#Adjust-layout-sizing-in-a-split-arrangement)).
+  While the device is half open the fold decides: a ratio does not apply and each pane takes the space on its side.
 
 ```swift
 ArrangementView {
@@ -151,11 +158,13 @@ ArrangementView {
   coordinates. In a custom `Layout`, compute from (0, 0) and add `bounds.origin` only when placing a subview.
 - Frames come mirrored for right-to-left layouts, which matches content that flips. Pass
   `layoutDirectionBehavior: .fixed` only for content you place without flipping.
-- **An inactive fold has a place, not a width.** By default only active regions come back; `.includeInactive` adds
-  the others, and an inactive region still has a frame. While the device is fully open the fold comes back zero
-  wide: it tells that a fold exists and where it will fall, not how much room it takes. Use it for decisions that
-  must not flip as the device folds, such as an even number of grid columns; leave room only for an inactive region
-  with a size, such as the inner camera, so the layout does not jump when it turns on.
+- **An inactive region keeps its frame.** By default only active regions come back; `.includeInactive` adds the others
+  ([Include inactive regions](https://developer.apple.com/documentation/swiftui/reservedregion#Include-inactive-regions)).
+  While iPhone Duo is fully open the fold is inactive but has the frame it will have when folded, 40 pt wide in the
+  iOS 27.3 simulator; only `isActive` changes. Use inactive regions for what must not jump as the device folds or the
+  inner camera turns on, such as an even number of grid columns, and check `isActive` before leaving a gap at the fold.
+  The outer display reports no division at all.
+- The clock and battery group is an active occlusion too, on both displays, for content that ignores the safe area.
 - `ReservedRegion` is `Identifiable`, `Hashable` and `Sendable`: pass the regions straight to `ForEach` and return
   `[ReservedRegion]` from an `onGeometryChange` transform, with no wrapper type or index IDs. Its `id` tells whether
   a region from an earlier query is the same one ([id](https://developer.apple.com/documentation/swiftui/reservedregion/id-swift.property)),
@@ -182,8 +191,9 @@ ScrollView {
 }
 .onGeometryChange(for: Int.self) { [minCellWidth] proxy in
     let fit = max(1, Int(proxy.size.width / minCellWidth))
-    let fold = proxy.reservedRegions(kind: .division, options: .includeInactive)
-    return fold.isEmpty ? fit : max(2, fit - fit % 2)   // even: the fold falls between columns
+    let crosses = proxy.reservedRegions(kind: .division, options: .includeInactive)
+        .contains { $0.frame.minX > 0 && $0.frame.maxX < proxy.size.width }   // not at the edge, as in Split View
+    return crosses ? max(2, fit - fit % 2) : fit        // even: the fold falls between columns
 } action: { columns = $0 }
 ```
 
@@ -195,6 +205,8 @@ ScrollView {
   a table like a laptop it runs side to side and they stack. Read the direction from the frame (taller than wide is
   a book), keep each view wholly on one side, leave the frame empty, and fall back to one pane when no active
   division comes back. Prefer `ArrangementView` when the two panes are related views.
+- **In Split View the fold is a strip at the window's edge**, not a division: split only when it leaves room on both
+  sides, or one pane gets no width.
 - **An occlusion can be anywhere in the view.** For a strip or a floating control, keep only the `.occlusion`
   regions whose frames intersect the rectangle the control will take and move it past the lowest of them; include
   inactive regions when the control must not move as the inner camera turns on
@@ -202,20 +214,19 @@ ScrollView {
 
 ```swift
 GeometryReader { proxy in                                // two panes, one on each side of the fold
-    if let fold = proxy.reservedRegions(kind: .division).first?.frame {
-        if fold.height > fold.width {                    // book: the fold runs top to bottom
-            HStack(spacing: fold.width) {
-                FirstPane().frame(width: max(fold.minX, 0))
-                SecondPane().frame(width: max(proxy.size.width - fold.maxX, 0))
-            }
-        } else {                                         // laptop: it runs side to side
-            VStack(spacing: fold.height) {
-                FirstPane().frame(height: max(fold.minY, 0))
-                SecondPane().frame(height: max(proxy.size.height - fold.maxY, 0))
-            }
+    let fold = proxy.reservedRegions(kind: .division).first?.frame
+    if let fold, fold.height > fold.width, fold.minX > 0, fold.maxX < proxy.size.width {
+        HStack(spacing: fold.width) {                    // book: the fold runs top to bottom
+            FirstPane().frame(width: fold.minX)
+            SecondPane().frame(width: proxy.size.width - fold.maxX)
+        }
+    } else if let fold, fold.width > fold.height, fold.minY > 0, fold.maxY < proxy.size.height {
+        VStack(spacing: fold.height) {                   // laptop: it runs side to side
+            FirstPane().frame(height: fold.minY)
+            SecondPane().frame(height: proxy.size.height - fold.maxY)
         }
     } else {
-        FirstPane()                                      // flat or closed: one pane
+        FirstPane()                                      // flat, closed or Split View: one pane
     }
 }
 
@@ -256,6 +267,8 @@ with `proxy.contentMargins(for: .container, edges: .horizontal)`, instead of a f
 - **A floating control in a corner**: add `alignment:`. The view keeps the size it is proposed and is placed inside
   the margins ([contentMargins(for:edges:alignment:)](https://developer.apple.com/documentation/swiftui/view/contentmargins(for:edges:alignment:))),
   which replaces an `overlay` with a fixed padding.
+- **The value read is what is still missing from the reader's own edge**: a reader padded by 10 pt gets 6, by 40 pt gets
+  0. It leaves out the safe area, so it is not the full inset for a view that ignores the safe area.
 - **A carousel that rests at the margin but scrolls to the edges**: read the guide and pass the insets to the
   scroll-content margins. `ContentMarginGuide.container` and `ContentMarginPlacement.scrollContent` are different
   types: `contentMargins(for: .scrollContent)` does not exist.
@@ -303,6 +316,21 @@ LidIllustration(openness: lidOpenness)
     }
 ```
 
+## The outer display while filming (27.1)
+With the device open, the app in front and a camera capture session running, `CameraCaptureAccessory` shows a second view
+to the person being filmed: a teleprompter, a countdown, their own preview. The content can take touches, and the system
+decides whether and where it appears, so the main screen never depends on it
+([CameraCaptureAccessory](https://developer.apple.com/documentation/swiftui/cameracaptureaccessory)). iOS only.
+
+```swift
+CameraView(model: model)
+    .sceneAccessory {
+        CameraCaptureAccessory(isEnabled: $showsTeleprompter) {
+            TeleprompterView(model: model)
+        }
+    }
+```
+
 ## Which half a window is on (27.1)
 - Layout needs the window's size and the regions above, never its position: ask why before working out which half
   of the inner display a Split View window occupies. Pointing at something on the hardware is a reason; arranging
@@ -312,9 +340,12 @@ LidIllustration(openness: lidOpenness)
   layoutDirectionBehavior: .fixed)`: the regions that overlap the view, in its coordinates, inactive ones included
   (the fold is inactive while the device is fully open), unmirrored so left and right do not swap in right-to-left
   languages ([reservedRegions](https://developer.apple.com/documentation/swiftui/geometryproxy/reservedregions(kind:options:layoutdirectionbehavior:))).
-  A fold at the window's right edge makes it the left half as drawn.
-- Apple's pages do not say what a window that ends at the fold, rather than crossing it, receives: keep a case for
-  no region and check on the iPhone Duo simulator before relying on it.
+  A fold at the window's right edge makes it the left half as drawn. Test its direction first: in portrait it spans
+  the full width, so it touches both edges of a window that is on neither half.
+- In Split View each window gets the part of the fold that falls inside it: a strip at its inner edge, 13.5 pt wide in
+  the iOS 27.3 simulator, inactive while flat and active when half open. There, Split View exists only in landscape:
+  turning to portrait leaves the active app full screen. Apple's pages do not document either. Keep a case
+  for no region: the outer display reports none.
 
 ```swift
 nonisolated enum FoldPosition: Equatable, Sendable { case atRightEdge, atLeftEdge, inside, noFold }
@@ -324,6 +355,7 @@ WindowContent()
         let fold = proxy.reservedRegions(kind: .division, options: .includeInactive,
                                          layoutDirectionBehavior: .fixed).first?.frame
         guard let fold else { return .noFold }                    // no fold reported for this window
+        if fold.width > fold.height { return .inside }            // portrait: it runs side to side
         if fold.maxX >= proxy.size.width { return .atRightEdge }  // this window is the left half
         if fold.minX <= 0 { return .atLeftEdge }                  // this window is the right half
         return .inside                                            // the window spans the fold

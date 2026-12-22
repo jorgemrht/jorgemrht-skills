@@ -1,20 +1,27 @@
 # Scroll views and lazy stacks
 
 Read this when the code reads or sets a scroll position, reacts to what is visible, pages, builds a carousel, loads
-more at the end, or chooses between a stack and a lazy stack. Insets of scroll content are in `layout.md` ("Safe
-areas"); row identity and `ForEach` rules are in Apple's `swiftui-specialist` (`foreach.md`).
+more at the end, chooses between a stack and a lazy stack, or tracks which row's swipe actions are open. Insets of
+scroll content are in `layout.md` ("Safe areas"); row identity and `ForEach` rules are in Apple's
+`swiftui-specialist` (`foreach.md`).
 
 ## Stack or lazy stack
 - **Start with `VStack` or `HStack`** inside the `ScrollView`, and switch to `LazyVStack` or `LazyHStack` when
   profiling shows a gain. A stack builds and measures every child, so its layout is exact; a lazy stack builds rows
   as they come on screen and computes their geometry only then
   ([Creating performant scrollable stacks](https://developer.apple.com/documentation/swiftui/creating-performant-scrollable-stacks)).
+- **Building a row does not mean it is visible.** While a person scrolls, a lazy stack builds the next row early: its
+  `init` and `body` can run several frames before `onAppear` and `.task`. Keep both free of side effects.
 - **In a lazy stack, decide by what is visible, not by offset.** The content size and the offsets of rows not built
   yet are estimates, so a threshold such as `contentOffset.y > 600` drifts while the person scrolls. Ask which rows
   are visible (below) instead.
 - **Give lazy rows a predictable size.** The stack has measured only the rows it has built, so a row that grows
   once its content arrives, or a card taller than the ones before it, changes a layout already on screen. Reserve
   the space: `lineLimit(_:reservesSpace:)` for text, a fixed frame on the cross axis for media.
+- **A `LazyHStack` in a horizontal scroll view takes its height from its first item** (iOS 27.3). Taller items after it are cut off,
+  even when they are on screen: give the items one height, or use `HStack`.
+- **Keep what a lazy row draws inside its frame.** An overlay or offset that reaches past it disappears as soon as the
+  row's own frame leaves the screen.
 
 ```swift
 ScrollView(.horizontal) {
@@ -155,6 +162,27 @@ ScrollView(.horizontal) {
     }
 }
 .safeAreaPadding(.horizontal)                      // inset the carousel, not the cards
+```
+
+## Swipe actions outside a list
+`swiftui-whats-new-27` has the API (`swipeActionsContainer()`). When another row opens, `onPresentationChanged` calls the
+new row with `true` before the old one with `false`, so its `revealed = isPresented ? id : nil` ends as `nil` with a row
+open (measured on iOS 27.3). Clear the value only if it is still that row's:
+
+```swift
+ScrollView {
+    LazyVStack {
+        ForEach(messages) { message in
+            MessageRow(message: message)
+                .swipeActions {
+                    Button("Archive", systemImage: "archivebox") { archive(message) }
+                } onPresentationChanged: { isPresented in
+                    if isPresented { revealed = message.id } else if revealed == message.id { revealed = nil }
+                }
+        }
+    }
+}
+.swipeActionsContainer()
 ```
 
 See also `layout.md` (safe areas, geometry, isolation), `foldables.md` (a carousel at the container margins),

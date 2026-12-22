@@ -33,6 +33,7 @@ from Xcode 27.1 or later get it.
 - **Only container bars move**: `.toolbar` on a view inside a `NavigationStack` or `NavigationSplitView` (a tab's
   content needs its own stack, `navigation.md`), and the `TabView`'s own tab bar
   ([Optimize bars for vertical presentation](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo#Optimize-bars-for-vertical-presentation)).
+  In a tab with no stack, the items for the top do not show at all and `.bottomBar` items stay in a horizontal bar.
   A bar of your own in an `overlay` or `safeAreaBar` never moves; for a hero image under the vertical bar, use
   `backgroundExtensionEffect()`.
 - **Sheets, inspectors and split views.** On the inner display a `.center` or `.leading` sheet
@@ -119,16 +120,19 @@ ToolbarItem(placement: .topBarTrailing) {
 - **Give it a narrow form.** A custom view goes vertical only with `.axisBehavior(.verticalPreferred)`, and then it
   must fit the column's fixed width: hide its text or shrink it there. Switch on
   `@Environment(\.toolbarVerticalEdge)`, which is set wherever items can be vertical and `nil` where the system never
-  places a vertical bar. It names the preferred edge even when no vertical bar is showing
+  places a vertical bar. It names the preferred edge even when no vertical bar is showing, and an item drawn in the
+  horizontal bar reads it too: the value tells where a column can appear, not which bar the item is in
   ([toolbarVerticalEdge](https://developer.apple.com/documentation/swiftui/environmentvalues/toolbarverticaledge)),
   so the narrow form must also look right in a horizontal bar.
-- **Keep it legible on its own.** By default the column has no scroll edge effect behind it, and it gets a
-  background only when Reduce Transparency is on. Check a custom view there over light, dark and busy content, with
-  Reduce Transparency and Increase Contrast (`accessibility-swiftui`, `references/visual-settings.md`); a standard
-  `Button` or `Menu` with a symbol is drawn by the system.
-- **Add no spacing.** In the column a `ToolbarSpacer(.flexible)` has no size and a fixed one keeps its minimum, so
-  items a flexible spacer pushes apart in a horizontal bar sit together there; padding or a `Spacer()` inside an
-  item is wrong on either axis. Separate by grouping (`system-chrome.md`, "Group by function").
+- **Keep it legible on its own.** The column has no scroll edge effect or background of its own: content shows through
+  between its items. With Reduce Transparency on, each item's glass turns opaque, but an item with
+  `.sharedBackgroundVisibility(.hidden)` still has nothing behind it (iOS 27.3). Check a custom view there over light,
+  dark and busy content, with Reduce Transparency and Increase Contrast (`accessibility-swiftui`,
+  `references/visual-settings.md`); a standard `Button` or `Menu` with a symbol is drawn by the system.
+- **Add no spacing inside a group.** In the column a flexible `ToolbarSpacer` and a fixed one leave the same small gap and both split
+  the glass in two, so items that a flexible spacer pushes apart in a horizontal bar sit close there; padding or a
+  `Spacer()` inside an item is wrong on either axis. Between two groups, put a
+  `ToolbarSpacer(.fixed)`, or they share one glass background (`system-chrome.md`, "Group by function").
 
 ```swift
 struct SyncStatus: View {

@@ -70,6 +70,7 @@ Fix the child that reports the wrong size, not the views it pushes around.
   and leaves the bezel at the label's size; a frame on the label content grows both
   ([Creating a tvOS media catalog app](https://developer.apple.com/documentation/swiftui/creating-a-tvos-media-catalog-app-in-swiftui)):
   `Button(action: signUp) { Text("Sign Up").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)`.
+  The glass styles behave the same. `.buttonSizing(.flexible)` on the button fills the width with no frame on the label.
 - A `ZStack` that holds a shape takes the whole space offered, because a shape fills any proposal; a `ZStack`'s
   highest-priority children set its size. `fixedSize()` proposes nothing, and a shape or colour then takes its ideal
   size, 10 × 10 points.
@@ -148,6 +149,8 @@ section adds the choice by intent. Pick by intent:
 - `padding` on a scroll view shrinks the scrolling region itself, so content no longer scrolls under the bars;
   `contentMargins` with `.scrollContent` insets the content and leaves the indicator where it was
   ([contentMargins(_:_:for:)](https://developer.apple.com/documentation/swiftui/view/contentmargins(_:_:for:))).
+- `safeAreaPadding` moves the scroll indicator in with the content. A shape-style background (`.background(.indigo)`)
+  still reaches through that padding; a view background (`.background { … }`) stops at it.
 - A view that ignores the safe area is offered the larger size; a view with a fixed size does not fill it and can
   leave a gap beside its neighbour. `alignment:` decides where it sits
   ([ignoresSafeArea(_:edges:alignment:)](https://developer.apple.com/documentation/swiftui/view/ignoressafearea(_:edges:alignment:))).
@@ -196,7 +199,8 @@ classes and the container's bounds instead (`app-resizability`, `idiom-task.md`;
 - **`ViewThatFits`** picks the first child whose ideal size fits the proposed size on the axes you give
   ([page](https://developer.apple.com/documentation/swiftui/viewthatfits/init(in:content:))). Order the children by
   preference, and make sure the last one always fits (often a scrollable or compact form): the documentation
-  promises nothing for the case where none fits.
+  promises nothing for the case where none fits. It builds and measures each candidate until one fits, so in the rows
+  of a long list keep the candidates few and cheap.
 - **Size classes are optional.** Compare with `== .regular` or `== .compact` and treat `nil` deliberately;
   `!= .compact` silently counts `nil` as regular (Apple's `app-resizability`, `idiom-task.md`, "SwiftUI"). Never
   override the size class in the environment to force a layout: the system and the views below read it too.
@@ -244,6 +248,8 @@ To build a container that numbers, decorates or arranges whatever children it is
 | the caller's `Section`s with header, content and footer kept apart | `ForEach(sections:)` |
 | a child to describe itself (a note, a highlight) | a container value |
 
+- `Group(subviews:)` hands over a section's header and footer as ordinary children, counted and numbered with the rows;
+  use `ForEach(sections:)` when they must stay apart.
 - Declare it as `extension ContainerValues { @Entry var … }` with a stable default (Apple's `dataflow.md`), set it
   with `.containerValue(\.key, value)` and read it as `subview.containerValues.key`.
 - A container value does not escape its closest container: a stack between the child and your container swallows it,

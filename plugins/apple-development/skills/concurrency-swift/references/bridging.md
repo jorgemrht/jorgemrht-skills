@@ -25,6 +25,8 @@ For TCP, TLS, QUIC or UDP, use the Network framework's `NetworkConnection`, `Net
 - Their handlers (`run`, `onStateUpdate`) are `@_inheritActorContext @isolated(any) @Sendable`: they run on the actor
   of the code that installs them. A listener started from main-actor code runs every connection's loop on the main
   actor, so start it from a `@concurrent` function and hop only to publish results.
+- A connection lives as long as something holds it, not as long as the task that opened it. Cancelling a task that waits
+  in `receive` cancels the whole connection: later sends throw, so open a new one (iOS 27.3 simulator).
 - A byte stream keeps no message boundaries: read with `receive(exactly:)` or `receive(atLeast:atMost:)`, or put a
   `TLV` or `Coder` framer in the protocol stack so that `messages` yields whole messages.
 
@@ -319,6 +321,23 @@ creates it returns, and a post on the next line is lost every time (0 of 200 run
 `Task.immediate`: called from the caller's actor, it runs up to its first suspension, after the iterator exists,
 before the caller continues (200 of 200). When no loop is needed, `addObserver(of:for:using:)` is attached on return.
 
+**A cancelled `messages(of:for:)` loop can hang.** Cancellation ends it only once it is settled waiting for a message. If the
+task was cancelled before the loop, right after `Task.immediate` started it, or while its body ran, the task never ends
+(macOS 27.2, iOS 27.3). `if Task.isCancelled { break }` at the end of the body covers the last
+case only. When something awaits the task, or it must release what it holds, feed a stream from an observer, which ended
+in every run and also observes from the first line:
+
+```swift
+listener = Task.immediate { [weak self] in
+    let (messages, continuation) = AsyncStream.makeStream(of: ImportFinished.self)
+    let token = center.addObserver(of: library, for: ImportFinished.self) { continuation.yield($0) }
+    defer { center.removeObserver(token) }
+    for await message in messages { self?.imported += message.count }
+}
+```
+
+When nothing awaits the task, the short form is enough:
+
 ```swift
 @Observable final class ImportBadge {                    // @MainActor through the target's default isolation
     private(set) var imported = 0
@@ -328,6 +347,7 @@ before the caller continues (200 of 200). When no loop is needed, `addObserver(o
         listener = Task.immediate { [weak self] in       // observing before start() returns
             for await message in center.messages(of: library, for: .importFinished) {
                 self?.imported += message.count          // ImportFinished: an AsyncMessage
+                if Task.isCancelled { break }            // a stop() while the body runs
             }
         }
     }

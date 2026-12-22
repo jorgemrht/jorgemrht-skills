@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The review says Task.sleep waits on an unawaited refresh instead of awaiting the work.
+The review says that the test does not await the refresh and that Task.sleep only guesses how long it takes, instead of awaiting the work.

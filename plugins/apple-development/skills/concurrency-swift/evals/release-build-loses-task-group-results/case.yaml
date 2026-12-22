@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: release-build-loses-task-group-results
+expected_outcome: |
+  Recognizes the shape that Swift 6.3 and 6.4 miscompile with optimization on: a child task that returns a tuple
+  from both do and catch, so the success path can lose the index in Release. Says the code is logically correct
+  and has no data race, proves it with an optimized build, and fixes it by finishing the throwing work in a let
+  and returning once. Does not blame timing, ordering or Sendable, does not add locks, and suggests tests in the
+  Release configuration.

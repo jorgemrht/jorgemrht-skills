@@ -63,7 +63,7 @@ With a deployment target of 27.0: "✓" compiles, "–" is unavailable. iOS incl
 | `toolbarVisibility(_:for: .statusBar)` | ✓ | ✓ | – | – | – | – |
 | `TabRole.prominent`, `isTabViewSidebarAvailable` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `.tabViewStyle(.sidebarAdaptable)` | ✓ | ✓ | ✓ | – | ✓ | ✓ |
-| `defaultTabBarPlacement(.sidebar)` | ✓ | ✓ | – | – | – | ✓ |
+| `defaultTabBarPlacement(.sidebar)` (no effect on iPadOS) | ✓ | ✓ | – | – | – | ✓ |
 | `presentationPlacement(.leading/.center/.trailing)` | ✓ | ✓ | – | – | – | – |
 | `navigationTransition(.crossFade)` | ✓ | ✓ | – | ✓ | ✓ | ✓ |
 | `navigationTransition(.zoom(sourceID:in:))` | ✓ | ✓ | – | ✓ | ✓ | ✓ |
@@ -108,8 +108,9 @@ leave the item visible there. The iPhone Duo APIs of 27.1 have their own tables 
   does not help. The grep in SKILL.md, "Check a symbol", misses them: search
   `.../Frameworks/_*_SwiftUI.framework/Modules/*.swiftmodule/*.swiftinterface`. A per-destination probe of such a
   symbol imports the framework too.
-- `appearsActive` compiles everywhere but varies only on macOS; on every other platform it is always `true`
-  ([appearsActive](https://developer.apple.com/documentation/swiftui/environmentvalues/appearsactive)).
+- `appearsActive` compiles everywhere and varies on macOS and iPad. Its page says that it is always `true` outside macOS
+  ([appearsActive](https://developer.apple.com/documentation/swiftui/environmentvalues/appearsactive)), but on iPadOS
+  27.3, with two windows on screen, only the front one reads `true`, while `scenePhase` is `.active` in both.
 
 ## Keyboard focus and keys
 How a custom view takes focus and handles keys. Full Keyboard Access, focus order, labels and traits are in
@@ -181,7 +182,8 @@ PlayerSurface(player: player)
   `hoverEffect` on the control and `hoverEffectGroup()` on the row, so looking anywhere on the row shows it
   ([CustomHoverEffect](https://developer.apple.com/documentation/swiftui/customhovereffect),
   [hoverEffectGroup()](https://developer.apple.com/documentation/swiftui/view/hovereffectgroup())). Both exist only
-  on visionOS. The effect runs outside the app's process, so the app cannot read whether it is shown: keep a named
+  on visionOS. Without the group the control never appears, not even when aimed at directly (visionOS 27.3
+  simulator). The effect runs outside the app's process, so the app cannot read whether it is shown: keep a named
   accessibility action for the control (`accessibility-swiftui`).
 
 ```swift

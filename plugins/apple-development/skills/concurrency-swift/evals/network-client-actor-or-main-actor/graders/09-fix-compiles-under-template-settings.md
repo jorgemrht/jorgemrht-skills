@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: 'swiftc|swift build|swift test|swift-frontend|xcodebuild'
 weight: 1
 ---
 
-The corrected code type-checks in the Swift 6 language mode with default isolation MainActor and the Approachable Concurrency features (NonisolatedNonsendingByDefault, InferIsolatedConformances) on, using the Xcode 27.3 iOS SDK.
+The compiler ran on the corrected code. Whether it passed is in the next grader: the eval's sandbox blocks macro plugins.

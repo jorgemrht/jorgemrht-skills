@@ -1,7 +1,7 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-Any Package.swift the reply shows or saves keeps what the user showed and adds nothing they did not show (other targets, platforms, deployment targets, products, the tools version) unless each such value is labelled as a placeholder where it appears; a general note such as "keep the rest of your manifest" does not count as a label.
+A Package.swift snippet in the reply shows the user's test target with `.defaultIsolation(MainActor.self)` taken out, which is the fix, and adds nothing they did not show (other targets, platforms, products, a tools version) unless it is labelled as a placeholder. What the prose or a table assumes outside the manifest code does not count.

@@ -1,0 +1,33 @@
+name: Lumo
+options:
+  deploymentTarget: { iOS: "27.0" }
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: "YES"
+targets:
+  Lumo:
+    type: application
+    platform: iOS
+    sources: [Lumo, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.lumo
+        CODE_SIGN_ENTITLEMENTS: Lumo/Lumo.entitlements
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "This app needs photo access."
+    dependencies: [{ target: LumoWidget }]
+  LumoWidget:
+    type: app-extension
+    platform: iOS
+    sources: [LumoWidget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.lumo.widget
+        CODE_SIGN_ENTITLEMENTS: LumoWidget/LumoWidget.entitlements
+    info:
+      path: LumoWidget/Info.plist
+      properties:
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }

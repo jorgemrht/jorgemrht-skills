@@ -1,0 +1,7 @@
+interface:
+  display_name: "Review App Store"
+  short_description: "App Review audit, review notes and rejection replies"
+  icon_small: "./assets/icon-small.png"
+  icon_large: "./assets/icon.png"
+  brand_color: "#F05138"
+  default_prompt: "Use $review-appstore to check whether this app is ready for App Review."

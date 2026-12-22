@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: indigo-button-increase-contrast
+expected_outcome: |
+  Says the system does not switch the label of a tinted prominent button: in Dark with Increase Contrast the white symbol on
+  indigo is about 2:1, below 3:1. Sets a dark label there, with a colour asset that has a high-contrast dark variant or
+  with colorSchemeContrast and colorScheme, and checks it in that combination.

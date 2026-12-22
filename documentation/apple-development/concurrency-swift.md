@@ -30,6 +30,7 @@ in Codex, `/apple-development:concurrency-swift` in Claude Code.
 | Run this parsing off the main thread | it writes a `@concurrent` function in a `nonisolated` type, which means the same thing in every configuration |
 | Wrap this callback or delegate API | it uses `Continuation` (Swift 6.4), a checked continuation, `AsyncStream` or `Observations` |
 | "Static property … is not concurrency-safe" in a package | a `let` of a `Sendable` type, `: Sendable` on a non-frozen public type, or `: ~Sendable` as a deliberate no |
+| It works from Xcode and loses data in TestFlight | it looks for the shapes that Swift 6.4 compiles wrongly in Release, and rewrites them with a single return |
 | Tests got slow after setting `MainActor` default isolation | no default isolation on the test target, and `nonisolated` pure types |
 
 ## Key ideas

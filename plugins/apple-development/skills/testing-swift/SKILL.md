@@ -4,7 +4,7 @@ description: "Swift Testing test design for Swift 6.4+ and Xcode 27+: @Test, #ex
 compatibility: Requires Xcode 27 or later, Swift 6.4 or later and the version 27 SDKs or later; covers iOS, iPadOS, macOS, watchOS, tvOS, visionOS, Mac Catalyst and Swift packages.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Jorgemrht
 ---
 

@@ -99,7 +99,9 @@ than guessing.
 - Check after the work, in the test's own task. An `#expect` inside a `Task { }` the test does not await, or inside
   a completion handler, runs after the test function has returned, and the test is already reported as passed.
   The failure then lands on that green test, on whichever test triggers the callback (a closure left on a shared
-  object), or on «unknown»; if the run has ended by then, the check never runs and the run exits 0.
+  object), or on «unknown»; if the run has ended by then, the check never runs and the run exits 0. Under xcodebuild it
+  is lost even while the run goes on: the console prints it, but the result bundle says the test passed and the exit code
+  is 0 (Xcode 27.3); `swift test` exits 1.
 
 ```swift
 @Test func `Loads the profile name`() async {
@@ -230,7 +232,8 @@ returned value.
 
 - Observe before the action. `messages(of:for:)` starts observing when its iterator is made, not when the sequence
   is: make the iterator, act, then await `next(isolation: #isolation)` (plain `next()` warns about an isolated
-  conformance here). The message waits in the iterator's buffer, and `next` returns `nil` if the test is cancelled.
+  conformance here). The message waits in the iterator's buffer, and `next` returns `nil` if the test
+  is cancelled while it waits; if it was cancelled before, `next` never returns (`concurrency-swift`, `bridging.md`).
   A listener `Task { for await … }` started just before the action has usually not made its iterator yet and
   misses the post (it caught 20 of 100 here), and a sequence made before the action but iterated after it gets
   nothing.
@@ -265,14 +268,14 @@ func `Importing posts didImport with the file count`() async throws {
   delay value) and give tests a clock they control, written in the test target, or a zero delay.
 - Cancellation: start the work in a `Task`, call `cancel()`, `await task.value` (or `try await` it and expect
   `CancellationError`), then check that side effects stopped.
-- `.timeLimit` only cancels the test's task and records "Time limit was exceeded" ([traits.md](traits.md)); the
-  test ends only if what it waits on reacts to cancellation. Iterating an `AsyncStream` does (Apple,
-  [`next()`](https://developer.apple.com/documentation/swift/asyncstream/iterator/next())), and so do `Task.sleep`
-  and notification iterators. A `withCheckedContinuation` nobody resumes does not: with a one-minute limit, such a
-  test recorded the issue at 64 s and was still running, with `swift test` waiting on it, when killed at 170 s;
-  the stream form failed at 64 s and the run ended. So build gates and fakes on `AsyncStream`. A fake that must
-  park a continuation resumes it with `CancellationError` from the `onCancel` of `withTaskCancellationHandler`
-  (`concurrency-swift` covers that bridge).
+- `.timeLimit` only cancels the test's task and records "Time limit was exceeded" ([traits.md](traits.md)); the test
+  ends only if what it waits on reacts to cancellation. Iterating an `AsyncStream` does (Apple,
+  [`next()`](https://developer.apple.com/documentation/swift/asyncstream/iterator/next())), and so do `Task.sleep` and
+  `notifications(named:)`; a `messages(of:for:)` iterator does only when it is already waiting. A
+  `withCheckedContinuation` nobody resumes does not: with a one-minute limit, such a test recorded the issue at 64 s
+  and was still running, with `swift test` waiting on it, when killed at 170 s; the stream form failed at 64 s and the
+  run ended. So build gates and fakes on `AsyncStream`. A fake that must park a continuation resumes it with
+  `CancellationError` from the `onCancel` of `withTaskCancellationHandler` (`concurrency-swift` covers that bridge).
 
 ```swift
 @Test(.timeLimit(.minutes(1)))

@@ -26,13 +26,14 @@ Search is in `search.md`; menus and the menu bar are in `menus-and-commands.md`.
   ([sharedBackgroundVisibility(_:)](https://developer.apple.com/documentation/swiftui/toolbarcontent/sharedbackgroundvisibility(_:))).
   Group what acts on the same thing (Undo with Redo) and aim for at most three groups (HIG
   [Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)). Declare each as a
-  `ToolbarItemGroup` and let the system space the groups: they get room between them and adapt as space changes, so
-  add no fixed spacing between items that can move to iPhone Duo's vertical bar (HIG
-  [Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo#Vertical-controls)).
-  `ToolbarSpacer(.flexible)` pushes items apart in a horizontal bar, as in a bottom bar, but has no size in the
-  vertical bar. `.sharedBackgroundVisibility(.hidden)` puts one item in a grouping of its own. No padding or
-  `Spacer()` inside items. `ToolbarSpacer` is not on watchOS, tvOS or visionOS, and `sharedBackgroundVisibility` is
-  only on iOS, iPadOS, Mac Catalyst and macOS.
+  `ToolbarItemGroup` with a `ToolbarSpacer(.fixed)` of the same placement between them: on iOS 27.3 two adjacent
+  groups in one placement share one glass background, in horizontal bars and in iPhone Duo's vertical bar, although
+  the HIG says that groups get room on their own ([Designing for iPhone
+  Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo#Vertical-controls)).
+  `ToolbarSpacer(.flexible)` pushes items apart in a horizontal bar, as in a bottom bar; in the vertical bar it leaves
+  the same small gap as a fixed one. `.sharedBackgroundVisibility(.hidden)` puts one item in a grouping of its own. No
+  padding or `Spacer()` inside items. `ToolbarSpacer` is not on watchOS, tvOS or visionOS, and
+  `sharedBackgroundVisibility` is only on iOS, iPadOS, Mac Catalyst and macOS.
 - **Keep text labels apart.** Do not mix text and icon items in one shared background, and put a fixed spacer between
   an action labelled with text (Select, Edit) and its neighbours: side by side they read as one button (HIG
   Toolbars; [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)).
@@ -95,7 +96,8 @@ Form { … }
   it with `.toolbar(removing: .title)`, which removes the title and subtitle from the bar. The navigation title also
   names the window: in the iPadOS App Switcher, and in the macOS title bar, Window menu and Mission Control
   ([navigationTitle(_:)](https://developer.apple.com/documentation/swiftui/view/navigationtitle(_:)-avgj)), which
-  `navigationTitle("")` leaves empty. iOS, iPadOS, Mac Catalyst, macOS and visionOS.
+  `navigationTitle("")` leaves empty. iOS, iPadOS, Mac Catalyst, macOS and visionOS. On iOS the Back button's menu
+  still lists the title, and the modifier also hides a `.principal` item, so it does not make room for a custom title.
 - `toolbarTitleDisplayMode(.inlineLarge)` on iOS moves every leading or centred item into the overflow menu
   ([page](https://developer.apple.com/documentation/swiftui/toolbartitledisplaymode/inlinelarge)): keep essential
   actions trailing or pinned. It has no effect on macOS.
@@ -204,11 +206,39 @@ List(results) { ResultRow(result: $0) }
   draws it ([prominent](https://developer.apple.com/documentation/swiftui/tabrole/prominent)). Give it to a place,
   `Tab("Today", systemImage: "sun.max", role: .prominent) { … }`, never to an action such as New: catching its
   selection in `onChange` to open a sheet breaks the rule above, and the action goes in the toolbar. Only one tab
-  gets the treatment; without one, a `.search` tab may receive it.
+  gets the treatment; without one, a `.search` tab may receive it. On iPhone Duo the bar draws it as a separate circle
+  with the symbol alone, even where other tabs show titles: the symbol must be clear by itself, and the title stays as
+  the accessibility label.
 - **Sidebar or tab bar**: `.tabViewStyle(.sidebarAdaptable)` (not watchOS) adapts on iPadOS. Where the style
   resolves to one representation, `defaultTabBarPlacement(.sidebar)` (27) asks for the sidebar; `.sidebar` is
   available on iOS, iPadOS, Mac Catalyst and visionOS, and on iPadOS the modifier has no effect
   ([page](https://developer.apple.com/documentation/swiftui/view/defaulttabbarplacement(_:))).
+- **On iPhone Duo both modifiers are needed for a sidebar**: `.tabViewStyle(.sidebarAdaptable)` alone keeps the tab
+  bar on the inner screen. Use the pair in an app with many sections or dense lists; an app with a few plain tabs keeps
+  the tab bar. With the pair (iOS 27.3 simulator):
+
+  | Posture | What shows | `isTabViewSidebarAvailable` |
+  |---|---|---|
+  | Closed | Tab bar | `false` |
+  | Open or half open, landscape | Sidebar beside the content | `true` |
+  | Open, portrait | Content only, the sidebar hidden | `true` |
+
+  **Give every tab its own `NavigationStack`**: in open portrait its bar holds the button that shows the sidebar.
+  Without a stack there is no button: the sidebar still opens with a swipe from the leading edge, but nothing on screen
+  says so.
+
+  ```swift
+  TabView {
+      Tab("Library", systemImage: "books.vertical") {
+          NavigationStack { LibraryView() }
+      }
+      Tab("Notes", systemImage: "note.text") {
+          NavigationStack { NotesView() }
+      }
+  }
+  .tabViewStyle(.sidebarAdaptable)
+  .defaultTabBarPlacement(.sidebar)
+  ```
 - **Ask whether a sidebar is available, not which size class you are in**: read
   `@Environment(\.isTabViewSidebarAvailable)` (27) from a view inside the `TabView`'s content. Read from above the
   `TabView`, it is always `false`
@@ -229,12 +259,17 @@ List(results) { ResultRow(result: $0) }
   and without it a sheet becomes a full-screen cover only when vertically compact. An `if` on the size class or
   idiom between `.sheet` and `.fullScreenCover` is two presentations: when the window crosses a size class (Split
   View, iPhone Duo, a Mac Catalyst window) the branch flips under the presented view and its state goes with it.
-  `fullScreenCover` does not exist on macOS; the adaptation compiles on every platform.
+  `fullScreenCover` does not exist on macOS; the adaptation compiles on every platform. On an iPhone in landscape both
+  classes are compact and the vertical value decides: with `horizontal: .fullScreenCover, vertical: .sheet` the cover
+  turns into a sheet on rotation. **Closed iPhone Duo in landscape is the exception** (iOS 27.3): the sheet stays a card
+  inset 8 pt whatever the adaptation says, while an iPhone 18 Pro fills the screen. Content that must fill it there needs
+  `fullScreenCover`.
 - **A sheet as tall as its content** needs a measured detent: `PresentationDetent` has no value that fits the
   content. Measure it with `onGeometryChange` and pass `.height(h)`, keeping `.large` so accessibility text sizes
   still reach everything. Measure content that has an ideal height (`fixedSize(horizontal: false, vertical: true)`,
   no `List`, `ScrollView` or `Spacer` at its root), since those take whatever height the sheet offers. A measured
-  detent is not the fixed height ruled out above.
+  detent is not the fixed height ruled out above. `presentationSizing(.fitted)` shrinks the sheet to its content on iPad
+  and changes nothing on an iPhone in portrait.
 - **Control settings stop at a sheet or popover.** With the 27 SDKs `controlSize(_:)`, `buttonSizing(_:)`,
   `buttonRepeatBehavior(_:)`, `menuIndicator(_:)` and `buttonBorderShape(_:)` reset to their defaults inside
   presented content (iOS & iPadOS 27 release notes). Set them at the root of the sheet's view, not on the presenter.

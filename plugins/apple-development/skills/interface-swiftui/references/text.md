@@ -151,6 +151,9 @@ Image(systemName: "thermometer.high", variableValue: progress)
   `replaceSelection(&selection, withCharacters:)` to insert, `transform(updating: &selection) { … }` for anything
   else. The selection must be updated whenever the text changes, or the editor moves it to the end of the text.
   To change many ranges, build one `RangeSet` and assign through it inside `transform(updating:)`.
+- **An old index or range does not survive a change to the characters.** It reads the wrong text without an error, or
+  stops the app when it is past the end. Search again, or carry the range through `transform(updating:)`; attribute
+  changes keep it valid.
 - **Limit what the editor may format** with an `AttributedTextFormattingDefinition`: its `Scope` lists the allowed
   attributes, and `ValueConstraint(for:values:default:)` or your own `AttributedTextValueConstraint` limits their
   values. Other attributes are ignored, and the system hides the formatting controls that do not fit

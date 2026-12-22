@@ -5,7 +5,8 @@ Safe access to memory that belongs to something else. Read [SKILL.md](../SKILL.m
 ## `Span` as a parameter
 
 `array.span` gives a view of the elements: no copy, no reference counting, checked bounds, and the compiler stops it from
-outliving the array. One function then serves `Array`, `InlineArray`, `UniqueArray` and `Data`:
+outliving the array. One function then serves `Array`, `InlineArray` and `UniqueArray` of that element; `Data` gives a
+`Span<UInt8>`:
 
 ```swift
 func peak(of samples: Span<Float>) -> Float {

@@ -11,9 +11,10 @@ Build Release for a generic device without signing, in a folder of your own, the
 OUT=$(mktemp -d)
 xcodebuild -scheme "<scheme>" -configuration Release -destination 'generic/platform=iOS' \
   -derivedDataPath "$OUT" CODE_SIGNING_ALLOWED=NO build
-APP=$(find "$OUT/Build/Products" -maxdepth 2 -name '*.app' | head -1)
+find "$OUT/Build/Products" -maxdepth 2 -name '*.app'   # a scheme can build several, such as a watch app
+APP="<path of the app you submit>"
 
-find "$APP" -name Info.plist -maxdepth 4 | while read -r plist; do echo "== $plist"; plutil -p "$plist"; done
+find "$APP" -name Info.plist | while read -r plist; do echo "== $plist"; plutil -p "$plist"; done
 find "$APP" -name PrivacyInfo.xcprivacy -exec plutil -lint {} \; -exec plutil -p {} \;
 ```
 
@@ -21,9 +22,9 @@ find "$APP" -name PrivacyInfo.xcprivacy -exec plutil -lint {} \; -exec plutil -p
 - Entitlements are not in an unsigned build. Read each target's `CODE_SIGN_ENTITLEMENTS` file; in a signed archive,
   `codesign -d --entitlements - --xml "$APP" | plutil -p -`.
 - `xcodebuild -showBuildSettings -json` gives the settings per target when the project does not build.
-- Xcode's own check is **Validate App** in the Organizer, or `xcrun altool --validate-app -f <file>`. Both sign in to the
-  user's account: suggest it and let the user run it. In the Organizer, **Generate Privacy Report** on the archive lists the
-  merged manifests.
+- Xcode's own check is **Validate App** in the Organizer, or `xcrun altool --validate-app <file>` with the sign-in
+  options that `xcrun altool --help` lists. Both sign in to the user's account: suggest it and let the user run it.
+  In the Organizer, **Generate Privacy Report** on the archive lists the merged manifests.
 
 ## Toolchain and versions
 
@@ -76,7 +77,8 @@ The dates move: read [Upcoming Requirements](https://developer.apple.com/news/up
   [TN3181](https://developer.apple.com/documentation/technotes/tn3181-debugging-invalid-privacy-manifest)): `plutil -lint`
   only proves it is a plist. Check that each category has at least one of its own reasons, and that
   `NSPrivacyTracking` is a Boolean: with `true`, `NSPrivacyTrackingDomains` lists at least one domain with no path or
-  trailing slash; with `false`, that key is absent.
+  trailing slash; with `false`, a list that has domains is invalid, and the fix is to remove the key. An empty list is not on
+  Apple's list of errors.
 - **`NSPrivacyTracking: true`** makes requests to the listed domains fail until the user allows tracking.
 - **SDKs on Apple's list** (Firebase, GoogleSignIn, Alamofire, Kingfisher, Lottie, RxSwift, SDWebImage and others, and
   anything that repackages them) must bring a manifest, and a signature when they are binary, in a new app or in an

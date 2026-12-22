@@ -65,7 +65,6 @@ Building the interface, the accessibility and the tests are `interface-swiftui`,
    |---|---|
    | Always | [upload-checks.md](references/upload-checks.md), [privacy.md](references/privacy.md), [submission.md](references/submission.md) |
    | StoreKit, a paywall, any payment, links to a web shop, crypto, donations | [business.md](references/business.md) |
-   | Accounts, login, tracking, analytics, AI services, health, location, children | [privacy.md](references/privacy.md) |
    | Posts, chat, comments, generated images; web views, mini apps, a remote desktop; ads; extensions, keyboards, push; medical, gambling, VPN, MDM; a Mac App Store app; names and screenshots | [content-and-design.md](references/content-and-design.md) |
 
 4. **Follow each flow a reviewer will follow**: first launch, sign-in, each permission refused, purchase, restore,

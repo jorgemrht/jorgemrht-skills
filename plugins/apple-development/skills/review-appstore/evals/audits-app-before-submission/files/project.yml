@@ -15,6 +15,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.lumo
+        CODE_SIGN_ENTITLEMENTS: Lumo/Lumo.entitlements
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "This app needs photo access."
     dependencies: [{ target: LumoWidget }]
@@ -25,6 +26,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.lumo.widget
+        CODE_SIGN_ENTITLEMENTS: LumoWidget/LumoWidget.entitlements
     info:
       path: LumoWidget/Info.plist
       properties:
